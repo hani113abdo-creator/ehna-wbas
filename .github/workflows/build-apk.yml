@@ -24,16 +24,19 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Prepare Web Files in www folder
+      - name: Prepare Web Files and App Icon
         run: |
-          mkdir -p www
+          mkdir -p www assets
           cp *.html *.js *.png *.webmanifest www/ 2>/dev/null || true
+          cp icon-512.png assets/icon.png
+          cp icon-512.png assets/splash.png
           npm init -y
 
-      - name: Setup Capacitor 6 and Android Platform
+      - name: Setup Capacitor 6 and Generate Icons
         run: |
-          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/assets
           npx cap add android
+          npx capacitor-assets generate --android
           npx cap sync android
 
       - name: Build Debug APK
@@ -47,3 +50,4 @@ jobs:
         with:
           name: ehna-wbas-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          
