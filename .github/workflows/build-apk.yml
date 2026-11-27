@@ -24,12 +24,20 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Prepare Web Files and App Icon
+      - name: Remove Google Login and Prepare Web Files
         run: |
           mkdir -p www assets
           cp *.html *.js *.png *.webmanifest www/ 2>/dev/null || true
           cp icon-512.png assets/icon.png
           cp icon-512.png assets/splash.png
+          python3 -c '
+          with open("www/index.html", "r", encoding="utf-8") as f:
+              html = f.read()
+          inject = "<style>button:has(img[src*=\"google\" i]), [id*=\"google\" i], [class*=\"google\" i] { display: none !important; }</style><script>window.addEventListener(\"DOMContentLoaded\", () => { document.querySelectorAll(\"button, a, div, span\").forEach(el => { if (el.textContent && el.textContent.includes(\"ادخل بحساب Google\") && el.children.length <= 2) el.style.display = \"none\"; if (el.textContent && el.textContent.includes(\"عندي حساب قديم\") && el.children.length <= 1) el.click(); }); });</script>"
+          html = html.replace("</head>", inject + "</head>")
+          with open("www/index.html", "w", encoding="utf-8") as f:
+              f.write(html)
+          '
           npm init -y
 
       - name: Setup Capacitor 6 and Generate Icons
@@ -50,4 +58,3 @@ jobs:
         with:
           name: ehna-wbas-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
-          
