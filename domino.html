@@ -1,0 +1,2828 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0b3820">
+<title>دومينو احترافي 🁓</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=Cairo:wght@500;700;900&display=swap">
+<style>
+:root{--bg:#072113;--felt:#0e4728;--panel:#103822;--gold:#e5c05d;--gold2:#ffe58f;--ink:#ffffff;--mut:#9ecba8;--bone:#fffdfa;--dot:#141414;--woodRail:#3a200e;--goldInlay:#d4af37}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 20%,var(--felt),var(--bg) 85%);color:var(--ink);font-family:Cairo,Tahoma,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;transition:background .4s ease}
+#app{display:flex;flex-direction:column;align-items:center;height:100%;width:100%;max-width:1020px;margin:0 auto;padding:env(safe-area-inset-top,0px) 6px env(safe-area-inset-bottom,0px)}
+button{font:inherit;font-weight:900;border:0;border-radius:14px;padding:8px 14px;background:var(--gold);color:#14213d;cursor:pointer;touch-action:manipulation;transition:transform .1s,box-shadow .1s}
+button:active{transform:scale(.96)}
+button.s{background:#ffffff1f;color:#fff;padding:6px 12px;font-size:14px}
+button:disabled{opacity:.4;cursor:not-allowed}
+
+/* Header & Status */
+#hd{display:flex;align-items:center;justify-content:space-between;width:100%;height:46px;padding:2px 8px;gap:8px;direction:ltr}
+a.home{background:#ffffff1f;color:#fff;padding:6px 10px;border-radius:10px;font:700 13px Cairo;text-decoration:none;white-space:nowrap}
+#st{flex:1;direction:rtl;text-align:center;font-size:13.5px;font-weight:700;color:var(--mut);min-height:26px;display:flex;align-items:center;justify-content:center}
+#st b{color:var(--gold2);margin:0 4px}
+
+/* Scoreboard */
+#scores{display:flex;align-items:center;gap:6px;width:100%;padding:0 8px 3px;direction:rtl}
+.team-chip{flex:1;background:rgba(0,0,0,.45);border:2px solid transparent;border-radius:12px;padding:1px 8px;text-align:center;transition:border-color .2s,box-shadow .2s}
+.team-chip.on{border-color:var(--gold);box-shadow:0 0 16px rgba(229,192,93,.45)}
+.team-chip .nm{font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.team-chip .sc{font:400 20px Lalezar,Cairo;line-height:1.05;color:var(--gold2)}
+.team-chip small{display:block;font-size:10px;line-height:1.2;color:var(--mut)}
+
+/* Game Board Area & Camera Controls */
+#mid{flex:1;width:100%;min-height:0;position:relative;background:#061a0e;border-radius:18px;border:3px solid var(--woodRail);box-shadow:inset 0 0 45px rgba(0,0,0,.75),0 8px 22px rgba(0,0,0,.6);overflow:hidden;display:flex;flex-direction:column}
+#board-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+#board-canvas:active{cursor:grabbing}
+#cam-controls{position:absolute;top:10px;left:10px;display:flex;gap:6px;z-index:10;pointer-events:auto}
+.cam-btn{background:rgba(0,0,0,0.65);border:1px solid rgba(255,255,255,0.22);color:#fff;width:34px;height:34px;border-radius:10px;padding:0;display:flex;align-items:center;justify-content:center;font-size:15px;cursor:pointer;box-shadow:0 4px 8px rgba(0,0,0,0.4);transition:background .15s,transform .1s,border-color .15s}
+.cam-btn:hover{background:rgba(229,192,93,0.35);border-color:var(--gold)}
+.cam-btn:active{transform:scale(0.92)}
+
+/* Domino Tile Visual (Hand) */
+.domino-tile{position:relative;display:block;flex:0 0 auto;margin:0 -3px;cursor:pointer;touch-action:pan-x;will-change:transform;transition:transform .16s cubic-bezier(.2,.8,.3,1),opacity .2s;border-radius:10px;-webkit-user-drag:none}
+.domino-tile canvas{display:block;pointer-events:none}
+.domino-tile::after{content:"";position:absolute;inset:2px;border-radius:14px;background:radial-gradient(closest-side,rgba(255,229,143,.65),rgba(255,229,143,0) 78%);opacity:0;pointer-events:none;z-index:-1}
+.domino-tile.playable::after{opacity:1;animation:pulseGlow 1.4s ease-in-out infinite alternate}
+.domino-tile.dim{opacity:.5}
+.domino-tile.sel{transform:translateY(-17px) scale(1.09);z-index:3}
+.domino-tile.sel::after{opacity:1;background:radial-gradient(closest-side,rgba(120,255,170,.8),rgba(120,255,170,0) 78%);animation:none}
+.domino-tile.fresh{animation:dealIn .4s cubic-bezier(.2,.9,.3,1.15)}
+@media(hover:hover){.domino-tile.playable:not(.sel):hover{transform:translateY(-6px)}}
+@keyframes pulseGlow{from{opacity:.45;transform:scale(.96)}to{opacity:1;transform:scale(1.06)}}
+@keyframes dealIn{from{transform:translateY(-46px) scale(.7);opacity:0}to{transform:none;opacity:1}}
+
+/* Hand & Player Controls */
+#player-area{width:100%;padding:2px 8px 8px;background:rgba(0,0,0,.5);border-top:1px solid rgba(255,255,255,.12);display:flex;flex-direction:column;gap:6px}
+#hand-container{display:flex;align-items:center;gap:6px;overflow-x:auto;overflow-y:hidden;padding:20px 12px 4px;min-height:132px;direction:ltr;touch-action:pan-x;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+#hand-container::-webkit-scrollbar{display:none}
+#hand-container>:first-child{margin-left:auto}
+#hand-container>:last-child{margin-right:auto}
+#hand-scroll-wrap{display:none;align-items:center;padding:0 10px;direction:ltr}
+#hand-scroll-wrap.on{display:flex}
+#hand-scroll{flex:1;-webkit-appearance:none;appearance:none;height:26px;margin:0;background:transparent;touch-action:none;cursor:pointer}
+#hand-scroll::-webkit-slider-runnable-track{height:8px;border-radius:8px;background:rgba(255,255,255,.18)}
+#hand-scroll::-webkit-slider-thumb{-webkit-appearance:none;width:52px;height:24px;margin-top:-8px;border-radius:13px;background:linear-gradient(#ffe58f,#d4af37);box-shadow:0 2px 6px rgba(0,0,0,.55);border:0}
+#hand-scroll::-moz-range-track{height:8px;border-radius:8px;background:rgba(255,255,255,.18)}
+#hand-scroll::-moz-range-thumb{width:52px;height:24px;border-radius:13px;background:linear-gradient(#ffe58f,#d4af37);border:0}
+#actions-bar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+
+/* Overlays / Modal */
+#ov{position:fixed;inset:0;background:rgba(5,15,10,.88);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;z-index:100;padding:12px}
+#ov.on{display:flex}
+.card{background:var(--panel);border:2px solid var(--gold);border-radius:24px;padding:20px;width:100%;max-width:520px;text-align:center;box-shadow:0 0 35px rgba(229,192,93,.35);max-height:92vh;overflow-y:auto;direction:rtl}
+.card h2{font:400 30px Lalezar,Cairo;margin:0 0 6px;color:var(--gold2)}
+.card p{margin:6px 0;line-height:1.6;color:var(--mut);font-size:13.5px}
+.card label{display:block;margin:12px 0 5px;font-weight:700;font-size:14px;color:#fff;text-align:right}
+.row{display:flex;gap:6px;margin:6px 0}.row>*{flex:1}
+.pk-btn{padding:8px 10px;background:rgba(255,255,255,.12);color:#fff;border-radius:12px;font-weight:700;font-size:13.5px;border:2px solid transparent;cursor:pointer;transition:all .15s}
+.pk-btn.on{background:var(--gold);color:#14213d;border-color:#fff;box-shadow:0 0 10px rgba(229,192,93,0.5)}
+.theme-card{display:flex;align-items:center;gap:10px;padding:8px 12px;background:rgba(0,0,0,0.3);border:2px solid rgba(255,255,255,0.12);border-radius:12px;cursor:pointer;transition:all .15s}
+.theme-card.on{border-color:var(--gold);background:rgba(229,192,93,0.18);box-shadow:0 0 10px rgba(229,192,93,0.4)}
+.theme-swatch{width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,255,255,0.7);box-shadow:0 2px 5px rgba(0,0,0,0.5);flex-shrink:0}
+.theme-name{font-size:13px;font-weight:700;color:#fff}
+
+/* Toast message */
+#toast{position:absolute;left:10%;right:10%;top:35%;text-align:center;background:rgba(0,0,0,.92);border:2px solid var(--gold);border-radius:16px;padding:12px 18px;font-weight:900;font-size:16.5px;color:#fff;pointer-events:none;opacity:0;transition:opacity .25s,transform .25s;transform:scale(0.95);z-index:20;direction:rtl;box-shadow:0 8px 24px rgba(0,0,0,.7)}
+#toast.on{opacity:1;transform:scale(1)}
+
+/* Drag-and-Drop tile overlay */
+#drag-tile-overlay{position:fixed;left:0;top:0;pointer-events:none;z-index:500;display:none;will-change:transform}
+#drag-tile-overlay.active{display:block}
+.domino-tile.dragging-src{opacity:.3}
+.cam-btn.on{background:linear-gradient(#ffe58f,#d4af37);color:#2a1d00}
+</style>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+</head>
+<body>
+<div id="app">
+ <header id="hd">
+  <a class="home" href="./" aria-label="الرئيسية">الرئيسية</a>
+  <div id="st" role="status" aria-live="polite"></div>
+  <button class="s" id="embtn" title="عبارات تفاعلية">💬</button>
+  <button class="s" id="netbtn" title="لعب أونلاين">🌐</button>
+  <button class="s" id="mn" title="الإعدادات والقواعد">☰</button>
+ </header>
+
+ <div id="scores">
+  <div class="team-chip on" id="team0">
+   <div class="nm" id="t0-name">أنا</div>
+   <div class="sc" id="t0-score">0</div>
+   <small id="t0-sub">الهدف: 51</small>
+   <small id="t0-cnt" style="display:block;color:var(--gold);font-weight:800;font-size:17px;margin-top:3px"></small>
+  </div>
+  <div style="font:400 22px Lalezar,Cairo;color:var(--gold);padding:0 4px">VS</div>
+  <div class="team-chip" id="team1">
+   <div class="nm" id="t1-name">الكمبيوتر</div>
+   <div class="sc" id="t1-score">0</div>
+   <small id="t1-sub">الهدف: 51</small>
+   <small id="t1-cnt" style="display:block;color:var(--gold);font-weight:800;font-size:17px;margin-top:3px"></small>
+  </div>
+ </div>
+
+ <div id="mid">
+  <canvas id="board-canvas"></canvas>
+  <div id="cam-controls">
+   <button id="cam-fit" class="cam-btn" title="عرض كل الرقعة">⤢</button>
+   <button id="cam-reset" class="cam-btn" title="إعادة ضبط زاوية الرؤية وتوسيط الرقعة">🎯</button>
+   <button id="cam-zoom-in" class="cam-btn" title="تكبير">+</button>
+   <button id="cam-zoom-out" class="cam-btn" title="تصغير">−</button>
+  </div>
+  <div id="toast"></div>
+ </div>
+
+ <div id="player-area">
+  <div id="hand-container"></div>
+   <div id="hand-scroll-wrap"><input type="range" id="hand-scroll" min="0" max="1000" value="0" aria-label="تمرير الأحجار"></div>
+  <div id="actions-bar">
+   <div id="boneyard-info" style="font-weight:700;font-size:13px;color:var(--gold2)">المخزون: 14</div>
+   <div style="display:flex;gap:6px">
+    <button id="draw-btn" class="s">سحب حجر 🁓</button>
+    <button id="pass-btn" class="s">باص (تمرير)</button>
+   </div>
+  </div>
+ </div>
+</div>
+
+<div id="ov"></div>
+<div id="drag-tile-overlay"></div>
+
+<script>
+'use strict';
+/* =====================================================================
+   لعبة الدومينو الاحترافية المتكاملة
+   - النمط الكلاسيكي (سلسلة ذات طرفين فقط)
+   - النمط الأمريكي المتقاطع (Four-Direction American Dominoes)
+   - قاعدة البداية بالدبل (البفة) والسحب الإجباري حتى الحصول عليه
+   - احتساب الخمسات، تصعيد الأهداف 51-71-91، و 4 مستويات ذكاء اصطناعي
+   ===================================================================== */
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+const CFG = {
+  modeVariant: 'american', // 'classic' (طرفين فقط) أو 'american' (4 اتجاهات متقاطعة)
+  playerCount: '2p',       // '2p', '4p_solo', '4p_team'
+  openRule: 'draw_double', // 'draw_double' (البداية بدبل مع السحب حتى استخراجه), 'highest_dealt_double', 'any'
+  scoringVariant: 'fives', // 'fives' (مضاعفات 5) أو 'standard_pips'
+  targetScore: 51,         // 51, 71, 91
+  escalation: true,        // تصعيد إلى 71 و 91 عند التعادل
+  useNegative: false,      // خصم السالب
+  aiDiff: 'normal',        // 'easy', 'normal', 'hard', 'expert'
+  sound: true
+};
+
+try {
+  const saved = JSON.parse(localStorage.getItem('domino_v2_cfg')||'null');
+  if(saved) Object.assign(CFG, saved);
+}catch(e){}
+const saveCfg = () => {
+  try{ localStorage.setItem('domino_v2_cfg', JSON.stringify(CFG)); }catch(e){}
+};
+
+const EMOTES = [
+  'ههههههههه 😂',
+  'يا معلم على اللعبة! 🔥',
+  'القفلة جاية 😏',
+  'خمسات يا بطل! ✋',
+  'ركّز معايا 😎',
+  'باص بقى ومستنيك ⏳',
+  'ماتش محترم 🤝',
+  'عاش يا وحش 👏'
+];
+EMOTES.push(...["أنا قافل عليك الدور 😂", "معاك دبل؟ هاتهم يا حبيبي", "حجر ٦-٦ ده بتاعي", "باس يا باشا! 😂", "هتعمل إيه دلوقتي؟", "الحجر ده كان آخر أمل", "أنا شايف حجرك من هنا", "فتحتلك طريق وبرضو مش عارف", "أنا سايبلك حجر واحد بس", "خليك ماسك الحجر وأنا كاسب", "إنت بتلعب والا بتتفرج على الحجارة؟", "ماتخبيش الحجر ده عني", "قفلت اللعبة 🔒", "ده إنت لسه ماسك ٧ حجارة!", "يلا ارمي بقى", "سيب الدومينو لأصحابه", "هتاخد باس تاني؟", "حجرك ضعيف النهاردة", "حظك زي حجرك 😅", "خلصت حجاري يا حبيبي", "الدور دوري وأنا ماشي", "مبروك الخسارة مقدماً 😎"]);
+
+function toast(msg, ms=2000, cb){
+  const el = $('toast');
+  el.textContent = msg;
+  el.classList.add('on');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(()=> el.classList.remove('on'), ms);
+  if(cb) setTimeout(cb, ms);   // الـ callback بيتنفذ دايماً حتى لو رسالة تانية ظهرت فوقها
+}
+
+// رسايل اللعب (باص، سحب، نقط، تلميحات...) متقفلة. غيّرها لـ true لو عايزها ترجع
+const GAME_MSGS = false;
+function gmsg(msg, ms, cb){ if(GAME_MSGS) toast(msg, ms, cb); else if(cb) setTimeout(cb, ms); }
+
+const AU = {
+  ctx: null,
+  init(){
+    if(!this.ctx){
+      const C = window.AudioContext || window.webkitAudioContext;
+      if(C) this.ctx = new C();
+    }
+    if(this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+  },
+  play(type){
+    if(!CFG.sound) return;
+    this.init();
+    if(!this.ctx) return;
+    try{
+      const t = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.connect(g);
+      g.connect(this.ctx.destination);
+      if(type==='tap' || type==='clack'){
+        // صوت تصادم أحجار الدومينو الثقيلة (Realistic Domino Resin Clack)
+        const bSize = Math.floor(this.ctx.sampleRate * 0.012);
+        const buf = this.ctx.createBuffer(1, bSize, this.ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for(let i=0; i<bSize; i++){
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bSize * 0.3));
+        }
+        const bSrc = this.ctx.createBufferSource();
+        bSrc.buffer = buf;
+        const bFilter = this.ctx.createBiquadFilter();
+        bFilter.type = 'bandpass';
+        bFilter.frequency.setValueAtTime(2600, t);
+        bFilter.Q.setValueAtTime(2.5, t);
+        const bGain = this.ctx.createGain();
+        bGain.gain.setValueAtTime(0.45, t);
+        bSrc.connect(bFilter);
+        bFilter.connect(bGain);
+        bGain.connect(this.ctx.destination);
+        bSrc.start(t);
+
+        // رنين خامة الراتنج/الميلامين المزدوج (1650Hz & 3100Hz)
+        [1650, 3100].forEach((freq, idx) => {
+          const osc2 = this.ctx.createOscillator();
+          const g2 = this.ctx.createGain();
+          osc2.type = 'triangle';
+          osc2.frequency.setValueAtTime(freq, t);
+          osc2.frequency.exponentialRampToValueAtTime(freq * 0.7, t + 0.04);
+          g2.gain.setValueAtTime(0.22 / (idx + 1), t);
+          g2.gain.exponentialRampToValueAtTime(0.001, t + 0.045);
+          osc2.connect(g2);
+          g2.connect(this.ctx.destination);
+          osc2.start(t);
+          osc2.stop(t + 0.05);
+        });
+      } else if(type==='score'){
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(523, t);
+        osc.frequency.setValueAtTime(659, t + 0.08);
+        osc.frequency.setValueAtTime(784, t + 0.16);
+        g.gain.setValueAtTime(0.3, t);
+        g.gain.linearRampToValueAtTime(0.01, t + 0.3);
+        osc.start(t); osc.stop(t + 0.3);
+      } else if(type==='win'){
+        osc.type = 'triangle';
+        [440, 554, 659, 880].forEach((f, i)=>{
+          const o = this.ctx.createOscillator();
+          const gn = this.ctx.createGain();
+          o.connect(gn); gn.connect(this.ctx.destination);
+          o.frequency.setValueAtTime(f, t + i*0.1);
+          gn.gain.setValueAtTime(0.35, t + i*0.1);
+          gn.gain.linearRampToValueAtTime(0.01, t + i*0.1 + 0.2);
+          o.start(t + i*0.1); o.stop(t + i*0.1 + 0.22);
+        });
+      }
+    }catch(e){}
+  }
+};
+
+/* =====================================================================
+   محرك الدومينو وقواعد النمطين (الكلاسيكي والأمريكي)
+   ===================================================================== */
+class DominoEngine {
+  constructor(cfg){
+    this.cfg = cfg;
+    // حدود الأفعى بتتظبط من الواجهة حسب مقاس الشاشة (setLayout)
+    this.layout = { maxX: 260, maxY: 180, bendH: 4, bendV: 3 };
+    this.resetMatch();
+  }
+
+  // عدد مرات السحب المسموح في الدور الواحد:
+  //  - الكلاسيكي: بلا حد (يسحب لحد ما يلاقي حجر يلعبه، أو يخلص المخزون)
+  //  - الأمريكي: سحبتين فقط
+  get maxAllowedDraws(){ return this.cfg.modeVariant === 'classic' ? Infinity : 2; }
+  // سحبات البحث عن البفّة في بداية الجولة (كل لاعب بدوره)
+  static get OPENING_DRAWS(){ return 2; }
+
+  static makeDeck(){
+    const d = [];
+    for(let i=0; i<=6; i++){
+      for(let j=i; j<=6; j++){
+        d.push({ a: i, b: j, id: `${i}-${j}` });
+      }
+    }
+    return d;
+  }
+
+  static shuffle(arr){
+    const a = [...arr];
+    for(let i=a.length-1; i>0; i--){
+      const j = Math.floor(Math.random()*(i+1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  resetMatch(){
+    this.numPlayers = (this.cfg.playerCount === '2p') ? 2 : 4;
+    this.scores = (this.cfg.playerCount === '4p_team') ? [0, 0] : Array(this.numPlayers).fill(0);
+    {
+      const std = this.cfg.scoringVariant !== 'fives';
+      let g = this.cfg.targetScore || (std ? 101 : 51);
+      if(std && g < 101) g = 101;          // العادي: 101 / 151 / 201
+      if(!std && g > 91) g = 51;           // مضاعفات 5: 51 / 71 / 91
+      this.currentGoal = g;
+    }
+    this.round = 0;
+    this.matchOver = false;
+    this.matchWinner = null;
+    this.lastRoundWinner = null;
+    this.resetRound();
+  }
+
+  resetRound(){
+    this.round++;
+    const fullDeck = DominoEngine.shuffle(DominoEngine.makeDeck());
+    const n = this.numPlayers;
+    this.hands = Array.from({length: n}, () => []);
+    for(let i=0; i<n; i++){
+      this.hands[i] = fullDeck.splice(0, 7);
+    }
+    this.boneyard = fullDeck; // 14 for 2p, 0 for 4p
+    this.board = [];
+    this.openEnds = [];
+    this.spinner = null;
+    this.fourDirectionsOpened = false;
+    this.openedDirectionsCount = 0;
+    this.passCount = 0;
+    this.drawsThisTurn = 0;      // عدد السحبات في الدور الحالي
+    this.roundOver = false;
+    this.roundWinner = null;
+    this.roundBonus = 0; this.roundPenalty = 0; this.endReason = null;
+    this.escalated = false;
+    this.escalateMsg = '';
+    this.passedPips = Array.from({length: n}, () => new Set());
+    this.occupied = [];
+
+    this.setupOpeningTurn();
+  }
+
+  setupOpeningTurn(){
+    const n = this.numPlayers;
+    if(this.round === 1 || this.lastRoundWinner === null){
+      if(this.cfg.openRule === 'highest_dealt_double'){
+        let bestStarter = -1;
+        let highestDouble = null;
+        for(let d=6; d>=0; d--){
+          for(let p=0; p<n; p++){
+            if(this.hands[p].some(t => t.a === d && t.b === d)){
+              bestStarter = p;
+              highestDouble = { a: d, b: d };
+              break;
+            }
+          }
+          if(bestStarter !== -1) break;
+        }
+        if(bestStarter === -1){
+          let maxPip = -1;
+          for(let p=0; p<n; p++){
+            for(const t of this.hands[p]){
+              if(t.a + t.b > maxPip){
+                maxPip = t.a + t.b;
+                bestStarter = p;
+                highestDouble = t;
+              }
+            }
+          }
+        }
+        this.turn = bestStarter;
+        this.initialRequiredDouble = highestDouble;
+      } else if(this.cfg.openRule === 'draw_double'){
+        this.turn = 0;
+        this.initialRequiredDouble = 'any_double';
+      } else {
+        this.turn = 0;
+        this.initialRequiredDouble = null;
+      }
+    } else {
+      this.turn = this.lastRoundWinner;
+      this.initialRequiredDouble = null;
+    }
+
+    // الأمريكاني: أول حجر لازم يكون بفّة (دبل) في أي جولة وبأي إعداد.
+    // لو اللاعب مفيش معاه بفّة يسحب (سحبتين) والدور يتبادل لحد ما حد يلاقي.
+    if(this.cfg.modeVariant === 'american'){
+      const req = this.initialRequiredDouble;
+      const realDouble = req && typeof req === 'object' && req.a === req.b;
+      if(req !== 'any_double' && !realDouble) this.initialRequiredDouble = 'any_double';
+    }
+  }
+
+  mustDrawOpeningDouble(playerIdx){
+    if(this.board.length === 0 && this.initialRequiredDouble === 'any_double'){
+      const hasDouble = this.hands[playerIdx].some(t => t.a === t.b);
+      if(!hasDouble && this.boneyard.length > 0 && this.drawsThisTurn < DominoEngine.OPENING_DRAWS){
+        return true;
+      }
+    }
+    return false;
+  }
+
+  // اللاعب مفيش معاه بفّة وخلّص سحباته (أو المخزون فاضي) => الدور يروح للي بعده
+  mustPassOpening(playerIdx){
+    if(this.roundOver || this.board.length !== 0 || this.initialRequiredDouble !== 'any_double') return false;
+    if(this.hands[playerIdx].some(t => t.a === t.b)) return false;
+    return !this.mustDrawOpeningDouble(playerIdx);
+  }
+
+  // تمرير دور البداية (مش باص: مبيتحسبش في القفلة)
+  passOpening(playerIdx){
+    this.drawsThisTurn = 0;
+    this.turn = (this.turn + 1) % this.numPlayers;
+  }
+
+  getLegalMoves(playerIdx){
+    if(this.roundOver) return [];
+    const hand = this.hands[playerIdx];
+
+    // بداية اللعب
+    if(this.board.length === 0){
+      if(this.initialRequiredDouble === 'any_double'){
+        const doubles = hand.filter(t => t.a === t.b);
+        if(doubles.length > 0){
+          return doubles.map(t => ({ tile: t, tileIdx: hand.indexOf(t), endId: 'center' }));
+        }
+        if(this.cfg.modeVariant !== 'american' && this.boneyard.length === 0 && !this.hands.some(h => h.some(t => t.a === t.b))){
+          return hand.map((t, idx) => ({ tile: t, tileIdx: idx, endId: 'center' }));
+        }
+        return []; // السحب إجباري
+      } else if(this.initialRequiredDouble && typeof this.initialRequiredDouble === 'object'){
+        const d = this.initialRequiredDouble;
+        const mustTile = hand.find(t => (t.a === d.a && t.b === d.b) || (t.a === d.b && t.b === d.a));
+        if(mustTile){
+          return [{ tile: mustTile, tileIdx: hand.indexOf(mustTile), endId: 'center' }];
+        }
+        if(this.cfg.modeVariant === 'american'){
+          return hand.filter(t => t.a === t.b).map(t => ({ tile: t, tileIdx: hand.indexOf(t), endId: 'center' }));
+        }
+        return hand.map((t, idx) => ({ tile: t, tileIdx: idx, endId: 'center' }));
+      }
+      return hand.map((t, idx) => ({ tile: t, tileIdx: idx, endId: 'center' }));
+    }
+
+    const moves = [];
+    let activeEnds = this.openEnds.filter(e => e.active);
+
+    // في النمط الأمريكي: قبل فتح الأربع جهات بالكامل، يُسمح باللعب فقط على الجهات التي لم تُفتح بعد حول البِفّة
+    if(this.cfg.modeVariant === 'american' && !this.fourDirectionsOpened && this.spinner){
+      activeEnds = activeEnds.filter(e => !e.opened);
+    }
+
+    hand.forEach((tile, idx) => {
+      activeEnds.forEach(end => {
+        if(tile.a === end.value || tile.b === end.value){
+          moves.push({
+            tile,
+            tileIdx: idx,
+            endId: end.id,
+            connectPip: (tile.a === end.value) ? tile.a : tile.b,
+            exposedPip: (tile.a === end.value) ? tile.b : tile.a
+          });
+        }
+      });
+    });
+
+    return moves;
+  }
+
+  isLegalMove(tile, endId){
+    if(this.roundOver) return { legal: false, reason: 'الجولة انتهت' };
+    if(this.board.length === 0){
+      if(endId !== 'center') return { legal: false, reason: 'الحجر الأول يُوضع في المنتصف' };
+      if(this.cfg.modeVariant === 'american' && tile.a !== tile.b)
+        return { legal: false, reason: 'في الأمريكاني لازم تبدأ ببفّة (دبل)' };
+      if(this.initialRequiredDouble === 'any_double' && tile.a !== tile.b && this.hands.some(h => h.some(t => t.a === t.b)))
+        return { legal: false, reason: 'يجب البدء بدبل (بِفّة)' };
+      return { legal: true, connectPip: tile.a, exposedPip: tile.b };
+    }
+    const end = this.openEnds.find(e => e.id === endId);
+    if(!end || !end.active) return { legal: false, reason: 'طرف اللعب غير متاح' };
+    if(this.cfg.modeVariant === 'american' && !this.fourDirectionsOpened && this.spinner && end.opened)
+      return { legal: false, reason: 'يجب فتح الجهات الأربع أولاً!' };
+    if(tile.a !== end.value && tile.b !== end.value)
+      return { legal: false, reason: `الحجر [${tile.a}|${tile.b}] لا يطابق الطرف المفتوح (${end.value})` };
+    const connectPip = (tile.a === end.value) ? tile.a : tile.b;
+    const exposedPip = (tile.a === end.value) ? tile.b : tile.a;
+    return { legal: true, end, connectPip, exposedPip };
+  }
+
+  playMove(playerIdx, move){
+    if(this.roundOver) return { error: 'Round over' };
+    const handTile = this.hands[playerIdx][move.tileIdx];
+    if(!handTile) return { error: 'الحجر غير موجود في اليد' };
+    const check = this.isLegalMove(handTile, move.endId);
+    if(!check.legal) return { error: check.reason };
+
+    const tile = this.hands[playerIdx].splice(move.tileIdx, 1)[0];
+    const isDouble = (tile.a === tile.b);
+
+    if(move.endId === 'center'){
+      const isSpinner = (this.cfg.modeVariant === 'american' && isDouble);
+      const cw = isDouble ? DominoEngine.TILE_W : DominoEngine.TILE_L;
+      const ch = isDouble ? DominoEngine.TILE_L : DominoEngine.TILE_W;
+      const placed = {
+        tile,
+        x: 0, y: 0,
+        px: 0, py: 0, pw: cw, ph: ch,
+        isDouble,
+        isSpinner,
+        dir: isDouble ? 'V' : 'H',
+        pips: [tile.a, tile.b]
+      };
+      this.board.push(placed);
+      this.occupied.push({ x: 0, y: 0, w: cw, h: ch });
+      const GP = DominoEngine.GAP;
+
+      if(this.cfg.modeVariant === 'classic'){
+        this.fourDirectionsOpened = true;
+        this.openedDirectionsCount = 2;
+        this.openEnds = [
+          { id: 'left',  value: tile.a, x: -1, y: 0, dir: 'left',  active: true, opened: true,  snakeDir: 'left',  straightCount: 0, vx: -(cw/2+GP), vy: 0 },
+          { id: 'right', value: tile.b, x:  1, y: 0, dir: 'right', active: true, opened: true,  snakeDir: 'right', straightCount: 0, vx:  (cw/2+GP), vy: 0 }
+        ];
+      } else {
+        if(isSpinner){
+          this.spinner = placed;
+          this.fourDirectionsOpened = false;
+          this.openedDirectionsCount = 0;
+          this.openEnds = [
+            { id: 'left',   value: tile.a, x: -1, y:  0, dir: 'left',   active: true, opened: false, snakeDir: 'left',   straightCount: 0, vx: -(cw/2+GP), vy: 0 },
+            { id: 'right',  value: tile.b, x:  1, y:  0, dir: 'right',  active: true, opened: false, snakeDir: 'right',  straightCount: 0, vx:  (cw/2+GP), vy: 0 },
+            { id: 'top',    value: tile.a, x:  0, y: -1, dir: 'top',    active: true, opened: false, snakeDir: 'top',    straightCount: 0, vx: 0, vy: -(ch/2+GP) },
+            { id: 'bottom', value: tile.b, x:  0, y:  1, dir: 'bottom', active: true, opened: false, snakeDir: 'bottom', straightCount: 0, vx: 0, vy:  (ch/2+GP) }
+          ];
+        } else {
+          this.fourDirectionsOpened = false;
+          this.openedDirectionsCount = 0;
+          this.openEnds = [
+            { id: 'left',  value: tile.a, x: -1, y: 0, dir: 'left',  active: true, opened: false, snakeDir: 'left',  straightCount: 0, vx: -(cw/2+GP), vy: 0 },
+            { id: 'right', value: tile.b, x:  1, y: 0, dir: 'right', active: true, opened: false, snakeDir: 'right', straightCount: 0, vx:  (cw/2+GP), vy: 0 }
+          ];
+        }
+      }
+      this.openEnds.forEach(e => { e.endTile = tile; });
+    } else {
+      const targetEnd = this.openEnds.find(e => e.id === move.endId);
+      if(!targetEnd || !targetEnd.active) return { error: 'Invalid end' };
+
+      // التحقق تم بالفعل في isLegalMove
+
+      const inner = (tile.a === targetEnd.value) ? tile.a : tile.b;
+      const outer = (tile.a === targetEnd.value) ? tile.b : tile.a;
+
+      // حساب موضع الحجر بالبكسل مع خوارزمية الأفعى
+      const snap = this.calcSnakePosition(targetEnd, isDouble);
+      const { nx, ny, tw, th, newDir, bent } = snap;
+
+      // ترتيب النقاط بصرياً لمطابقة جهة الاتصال وجهاً لوجه بدقة
+      let visualPips;
+      if(newDir === 'right'){
+        visualPips = [inner, outer]; // left side is inner (touches existing), right side is outer
+      } else if(newDir === 'left'){
+        visualPips = [outer, inner]; // right side is inner (touches existing), left side is outer
+      } else if(newDir === 'bottom'){
+        visualPips = [inner, outer]; // top side is inner (touches existing), bottom side is outer
+      } else { // 'top'
+        visualPips = [outer, inner]; // bottom side is inner (touches existing), top side is outer
+      }
+
+      const placed = {
+        tile,
+        x: targetEnd.x, y: targetEnd.y,
+        px: nx, py: ny, pw: tw, ph: th,
+        isDouble,
+        isSpinner: false,
+        dir: (newDir === 'left' || newDir === 'right') ? (isDouble ? 'V' : 'H') : (isDouble ? 'H' : 'V'),
+        pips: visualPips
+      };
+      this.board.push(placed);
+      this.occupied.push({ x: nx, y: ny, w: tw, h: th });
+
+      // تحديث snake state
+      const GP2 = DominoEngine.GAP;
+      targetEnd.snakeDir = newDir;
+      if(snap.rowInfo){ targetEnd.rowY = snap.rowInfo.rowY; targetEnd.lastH = snap.rowInfo.lastH; targetEnd.turnDir = snap.rowInfo.turnDir; }
+      if(bent) targetEnd.straightCount = 1; else targetEnd.straightCount = (targetEnd.straightCount || 0) + 1;
+      if(newDir === 'left')        { targetEnd.vx = nx - tw/2 - GP2; targetEnd.vy = ny; }
+      else if(newDir === 'right')  { targetEnd.vx = nx + tw/2 + GP2; targetEnd.vy = ny; }
+      else if(newDir === 'top')    { targetEnd.vx = nx; targetEnd.vy = ny - th/2 - GP2; }
+      else                          { targetEnd.vx = nx; targetEnd.vy = ny + th/2 + GP2; }
+
+      // في النمط الأمريكي: تحديث حالة فتح الجهات
+      if(this.cfg.modeVariant === 'american' && !targetEnd.opened){
+        targetEnd.opened = true;
+        this.openedDirectionsCount++;
+        if(this.openedDirectionsCount >= 4){
+          this.fourDirectionsOpened = true;
+        }
+      }
+
+      // في النمط الأمريكي: أول دبل يفتح تفرعات متقاطعة إذا لم يكن هناك سبينر
+      if(this.cfg.modeVariant === 'american' && isDouble && !this.spinner){
+        placed.isSpinner = true;
+        this.spinner = placed;
+        if(targetEnd.dir === 'left' || targetEnd.dir === 'right'){
+          this.openEnds.push({ id: `branch_top_${this.board.length}`, value: inner, x: targetEnd.x, y: targetEnd.y - 1, dir: 'top', active: true, opened: false, snakeDir: 'top', straightCount: 0, vx: nx, vy: ny - th/2 - GP2, endTile: tile });
+          this.openEnds.push({ id: `branch_bottom_${this.board.length}`, value: inner, x: targetEnd.x, y: targetEnd.y + 1, dir: 'bottom', active: true, opened: false, snakeDir: 'bottom', straightCount: 0, vx: nx, vy: ny + th/2 + GP2, endTile: tile });
+        }
+      }
+
+      targetEnd.value = outer;
+      targetEnd.endTile = tile;
+      const stepG = (targetEnd.dir === 'left') ? { x: -1, y: 0 } :
+                   (targetEnd.dir === 'right') ? { x: 1, y: 0 } :
+                   (targetEnd.dir === 'top') ? { x: 0, y: -1 } : { x: 0, y: 1 };
+      targetEnd.x += stepG.x;
+      targetEnd.y += stepG.y;
+    }
+
+    this.passCount = 0;
+    let pointsGained = 0;
+
+    // في الأمريكاني: مفيش حساب نقط غير بعد ما الأربع جهات تتفتح
+    const scoringOn = this.cfg.modeVariant !== 'american' || this.fourDirectionsOpened;
+    if(this.cfg.scoringVariant === 'fives' && scoringOn){
+      pointsGained = this.calcExposedEndScore();
+      if(pointsGained > 0){
+        this.addScore(playerIdx, pointsGained);
+      }
+    }
+
+    if(this.hands[playerIdx].length === 0){
+      this.endRound(playerIdx, 'domino', pointsGained);
+      return { success: true, pointsGained, roundOver: true, reason: 'domino' };
+    }
+
+    this.drawsThisTurn = 0;
+    this.turn = (this.turn + 1) % this.numPlayers;
+    return { success: true, pointsGained, roundOver: false };
+  }
+
+  // مجموع الأطراف المفتوحة:
+  //  - الحجر المزدوج (بفة) على الطرف يُحسب بكلا خانتيه (6-6 = 12، 5-5 = 10)
+  //  - الحجر العادي يُحسب بالرقم الظاهر فقط
+  //  - البفة التي تظهر على أكثر من طرف (السبينر) تُحسب مرة واحدة فقط
+  static sumEnds(ends){
+    const seen = new Set();
+    let sum = 0;
+    for(const e of ends){
+      const t = e.endTile;
+      if(t && t.a === t.b){
+        if(!seen.has(t.id)){ seen.add(t.id); sum += t.a + t.b; }
+      } else {
+        sum += e.value;
+      }
+    }
+    return sum;
+  }
+
+  getEndsTotal(){
+    if(this.board.length === 0) return 0;
+    return DominoEngine.sumEnds(this.openEnds.filter(e => e.active));
+  }
+
+  // إذا كان المجموع من مضاعفات 5 تُضاف "عدد الخمسات" (المجموع ÷ 5) للرصيد، وإلا 0
+  // مثال: مجموع 20 => 4 نقاط، مجموع 10 => 2 نقطة
+  calcExposedEndScore(){
+    const totalScore = this.getEndsTotal();
+    if(totalScore > 0 && totalScore % 5 === 0){
+      return totalScore / 5; // ScoreToAdd
+    }
+    return 0;
+  }
+
+  // مجموع الأطراف لو تم لعب هذه الحركة (يستخدمه الذكاء الاصطناعي)
+  previewEndsTotal(mv){
+    const tile = mv.tile;
+    if(mv.endId === 'center') return tile.a + tile.b;
+    const ends = this.openEnds.filter(e => e.active)
+      .map(e => e.id === mv.endId ? { value: mv.exposedPip, endTile: tile } : e);
+    return DominoEngine.sumEnds(ends);
+  }
+
+  // ---- قواعد السحب والباص ----
+  hasLegalMove(playerIdx){
+    return this.getLegalMoves(playerIdx).length > 0;
+  }
+
+  canDraw(playerIdx){
+    if(this.roundOver || this.boneyard.length === 0) return false;
+    if(this.board.length === 0) return this.mustDrawOpeningDouble(playerIdx); // سحب دبل البداية
+    if(this.hasLegalMove(playerIdx)) return false;
+    return this.drawsThisTurn < this.maxAllowedDraws;
+  }
+
+  canPass(playerIdx){
+    if(this.roundOver || this.board.length === 0) return false;
+    if(this.hasLegalMove(playerIdx)) return false;
+    // لا سحب متاح: إما استنفد السحبتين أو المخزون فاضي
+    return this.boneyard.length === 0 || this.drawsThisTurn >= this.maxAllowedDraws;
+  }
+
+  // سحب حجر واحد فقط في كل استدعاء
+  drawTile(playerIdx){
+    if(!this.canDraw(playerIdx)) return null;
+    const tile = this.boneyard.pop();
+    this.hands[playerIdx].push(tile);
+    this.drawsThisTurn++;
+    return tile;
+  }
+
+  passTurn(playerIdx){
+    this.openEnds.filter(e => e.active).forEach(e => {
+      this.passedPips[playerIdx].add(e.value);
+    });
+
+    // القفلة بتحصل بس لو المخزون خلص وكل اللاعبين باصوا ورا بعض.
+    // طول ما فيه حجارة في المخزون الباص مش بيتحسب، واللعب بيكمّل بالسحب.
+    if(this.boneyard.length > 0) this.passCount = 0;
+    else this.passCount++;
+    if(this.passCount >= this.numPlayers){
+      this.endRoundBlocked();
+      return { blocked: true, roundOver: true };
+    }
+
+    this.drawsThisTurn = 0;
+    this.turn = (this.turn + 1) % this.numPlayers;
+    return { blocked: false, roundOver: false };
+  }
+
+  addScore(playerIdx, pts){
+    if(this.cfg.playerCount === '4p_team'){
+      const team = playerIdx % 2;
+      this.scores[team] += pts;
+    } else {
+      this.scores[playerIdx] += pts;
+    }
+    this.checkTargetEscalation();
+  }
+
+  endRound(winnerIdx, reason, lastMovePts = 0){
+    this.roundOver = true;
+    this.endReason = reason;
+    this.lastRoundWinner = winnerIdx;
+    this.roundWinner = winnerIdx;
+
+    let otherSum = 0;
+    for(let p=0; p<this.numPlayers; p++){
+      if(this.cfg.playerCount === '4p_team' && p % 2 === winnerIdx % 2) continue;
+      if(p !== winnerIdx){
+        otherSum += this.hands[p].reduce((acc, t) => acc + t.a + t.b, 0);
+      }
+    }
+
+    let endBonus = 0;
+    if(this.cfg.scoringVariant === 'fives'){
+      // الفايز ما بياخدش نقط ورق الخاسر، بالعكس: كل 5 من ورق الخاسر بتتخصم من رصيده
+      const sumOf = p => this.hands[p].reduce((acc, t) => acc + t.a + t.b, 0);
+      if(this.cfg.playerCount === '4p_team'){
+        const lt = 1 - (winnerIdx % 2);
+        const pen = Math.floor((sumOf(lt) + sumOf(lt + 2)) / 5);
+        this.scores[lt] = Math.max(0, this.scores[lt] - pen);
+        this.roundPenalty = pen;
+      } else {
+        const pens = [];
+        for(let p=0; p<this.numPlayers; p++){
+          if(p === winnerIdx){ pens.push(0); continue; }
+          const pen = Math.floor(sumOf(p) / 5);
+          this.scores[p] = Math.max(0, this.scores[p] - pen);
+          pens.push(pen);
+        }
+        this.roundPenalty = pens.reduce((x, y) => x + y, 0);
+      }
+    } else {
+      endBonus = otherSum;
+      this.addScore(winnerIdx, endBonus);
+    }
+    this.roundBonus = endBonus;
+    this.checkTargetEscalation();
+  }
+
+  endRoundBlocked(){
+    this.roundOver = true;
+    this.endReason = 'blocked';
+    const sums = this.hands.map(h => h.reduce((acc, t) => acc + t.a + t.b, 0));
+    let winIdx = -1;
+    let diff = 0;
+
+    if(this.cfg.playerCount === '4p_team'){
+      const t0 = sums[0] + sums[2];
+      const t1 = sums[1] + sums[3];
+      if(t0 < t1){ winIdx = 0; diff = t1 - t0; }
+      else if(t1 < t0){ winIdx = 1; diff = t0 - t1; }
+      else { winIdx = -1; }
+    } else {
+      let min = 999;
+      let tie = false;
+      sums.forEach((s, i) => {
+        if(s < min){ min = s; winIdx = i; tie = false; }
+        else if(s === min){ tie = true; }
+      });
+      if(tie) winIdx = -1;
+      else {
+        const others = sums.filter((_, i) => i !== winIdx).reduce((a, b) => a + b, 0);
+        diff = others - sums[winIdx];
+      }
+    }
+
+    if(winIdx !== -1){
+      this.lastRoundWinner = winIdx;
+      this.roundWinner = winIdx;
+      const bonus = (this.cfg.scoringVariant === 'fives')
+        ? Math.max(1, Math.round(Math.max(0, diff) / 5))
+        : diff;
+      this.addScore(winIdx, bonus);
+      this.roundBonus = bonus;
+    } else {
+      this.roundWinner = -1;
+      this.roundBonus = 0;
+      if(this.cfg.useNegative){
+        this.scores = this.scores.map(s => Math.max(0, s - 5));
+      }
+    }
+    this.checkTargetEscalation();
+  }
+
+  checkTargetEscalation(){
+    const scores = this.scores;
+    const goal = this.currentGoal;
+    const aboveGoal = scores.filter(s => s >= goal);
+    const maxScore = Math.max(...scores);
+    const leaders = scores.map((s, i) => (s === maxScore ? i : -1)).filter(i => i !== -1);
+
+    if(aboveGoal.length === 0) return;
+    const bothPassed = (aboveGoal.length > 1 || leaders.length > 1);
+
+    // النقاط العادية: الهدف 101، ولو الاتنين عدّوه يتصعّد 151، ولو الاتنين عدّوا 151 يبقى 201 وهكذا (+50)
+    if(this.cfg.scoringVariant !== 'fives'){
+      if(this.cfg.escalation && bothPassed){
+        const next = goal + 50;
+        this.currentGoal = next;
+        this.escalated = true;
+        this.escalateMsg = `الاتنين عدّوا ${goal - 1} نقطة! تم تصعيد الهدف إلى ${next} نقطة 🔥`;
+      } else {
+        this.matchOver = true;
+        this.matchWinner = leaders[0];
+      }
+      return;
+    }
+
+    if(this.cfg.escalation && bothPassed){
+      if(this.currentGoal === 51){
+        this.currentGoal = 71;
+        this.escalated = true;
+        this.escalateMsg = 'تعادل عند 51 نقطة! تم تصعيد الهدف إلى 71 نقطة 🔥';
+      } else if(this.currentGoal === 71){
+        this.currentGoal = 91;
+        this.escalated = true;
+        this.escalateMsg = 'تعادل عند 71 نقطة! تم تصعيد الهدف إلى 91 نقطة 🚀';
+      } else {
+        if(leaders.length === 1 && maxScore >= 91){
+          this.matchOver = true;
+          this.matchWinner = leaders[0];
+        }
+      }
+    } else {
+      this.matchOver = true;
+      this.matchWinner = leaders[0];
+    }
+  }
+
+  // --- خوارزمية الأفعى (Snake Layout) ---
+  static get TILE_L(){ return 54; }
+  static get TILE_W(){ return 27; }
+  static get GAP(){ return 3; }
+  static get BEND_H(){ return 4; }
+  static get BEND_V(){ return 3; }
+  static get MAX_X(){ return 260; }
+  static get MAX_Y(){ return 180; }
+
+  canPlaceAt(x, y, w, h){
+    const pad = 4;
+    for(const r of this.occupied){
+      if(x - w/2 - pad < r.x + r.w/2 && x + w/2 + pad > r.x - r.w/2 &&
+         y - h/2 - pad < r.y + r.h/2 && y + h/2 + pad > r.y - r.h/2) return false;
+    }
+    return true;
+  }
+
+  // مكان فاضي؟ (بيمنع تراكب الأحجار)
+  isFreeSpot(x, y, w, h){
+    for(const r of this.occupied){
+      if(Math.abs(x - r.x) < (w + r.w) / 2 + 1 && Math.abs(y - r.y) < (h + r.h) / 2 + 1) return false;
+    }
+    return true;
+  }
+
+  // لو كل الاتجاهات مشغولة: نختار اللي أقل تراكب (بدل أول واحد)
+  leastOverlap(cands){
+    let best = cands[0], bestA = Infinity;
+    for(const c of cands){
+      let a = 0;
+      for(const r of this.occupied){
+        const ox = Math.min(c.nx + c.tw/2, r.x + r.w/2) - Math.max(c.nx - c.tw/2, r.x - r.w/2);
+        const oy = Math.min(c.ny + c.th/2, r.y + r.h/2) - Math.max(c.ny - c.th/2, r.y - r.h/2);
+        if(ox > 0 && oy > 0) a += ox * oy;
+      }
+      if(a < bestA){ bestA = a; best = c; }
+    }
+    return best;
+  }
+
+  // رص الأحجار زي الدومينو الحقيقي (الصور المرجعية):
+  //  - الحجر العادي بيكمّل في خط مستقيم طرف في طرف، والبفة (الدبل) بتتحط بالعرض
+  //  - لما الخط يوصل لحدود الطاولة بيلف 90° (كوع) مع عقارب الساعة ويكمّل مستقيم تاني، وهكذا حوالين الطاولة
+  //  - الكوع: الحجر اللي بعد اللفّة بيتحط ملاصق لوش آخر حجر ومتساوي مع حرفه (زي الصورة)
+  //  - الأمريكاني: الأذرع الأربعة بتخرج مستقيمة من السبينر (الدبل) وكل ذراع بيلف لوحده عند الحدود
+  calcSnakePosition(end, isDouble){
+    const L = DominoEngine.TILE_L, W = DominoEngine.TILE_W, GP = DominoEngine.GAP;
+    const dir = end.snakeDir || end.dir;
+    const vx = end.vx || 0, vy = end.vy || 0;
+    const horiz = (dir === 'left' || dir === 'right');
+    const lay = this.layout;
+    const CW  = { right: 'bottom', bottom: 'left', left: 'top', top: 'right' };
+    const CCW = { right: 'top', top: 'left', left: 'bottom', bottom: 'right' };
+    const prev = this.board.find(b => b.tile === end.endTile);
+    const pHalf = prev ? (horiz ? prev.ph : prev.pw) / 2 : W / 2;   // نص عرض آخر حجر (عمودي على اتجاه الخط)
+
+    // هل الحجر الجاي هيعدّي حدود الطاولة؟ (البفة عمرها ما بتعمل كوع)
+    let over = false;
+    if(dir === 'right')       over = vx + GP + L > lay.maxX;
+    else if(dir === 'left')   over = vx - GP - L < -lay.maxX;
+    else if(dir === 'bottom') over = vy + GP + L > lay.maxY;
+    else                      over = vy - GP - L < -lay.maxY;
+    const shouldBend = !isDouble && over;
+
+    const at = (newDir) => {
+      const nh = (newDir === 'left' || newDir === 'right');
+      const tw = nh ? (isDouble ? W : L) : (isDouble ? L : W);
+      const th = nh ? (isDouble ? L : W) : (isDouble ? W : L);
+      let nx, ny;
+      if(newDir === dir){
+        if(horiz){ nx = vx + (dir === 'right' ? 1 : -1) * (GP + tw / 2); ny = vy; }
+        else     { nx = vx; ny = vy + (dir === 'bottom' ? 1 : -1) * (GP + th / 2); }
+      } else if(prev && prev.isDouble){
+        // كوع بعد بفة: البفة واقفة بالعرض، فالحجر اللي بعدها بيتوصل من طرفها وبيكمّل على نفس محورها
+        // (طرف في طرف) — كده مفيش حجرين جنب بعض بالطول
+        if(horiz){
+          nx = prev.px;
+          ny = prev.py + (newDir === 'bottom' ? 1 : -1) * (prev.ph / 2 + GP + th / 2);
+        } else {
+          ny = prev.py;
+          nx = prev.px + (newDir === 'right' ? 1 : -1) * (prev.pw / 2 + GP + tw / 2);
+        }
+      } else if(horiz){
+        // كوع من أفقي لرأسي: الحجر ملاصق لوش آخر حجر ومتساوي مع حرفه
+        nx = vx + (dir === 'right' ? 1 : -1) * (GP + tw / 2);
+        ny = (newDir === 'top') ? vy + pHalf - th / 2 : vy - pHalf + th / 2;
+      } else {
+        // كوع من رأسي لأفقي
+        ny = vy + (dir === 'bottom' ? 1 : -1) * (GP + th / 2);
+        nx = (newDir === 'left') ? vx + pHalf - tw / 2 : vx - pHalf + tw / 2;
+      }
+      return { nx, ny, tw, th, newDir, bent: newDir !== dir, rowInfo: null };
+    };
+
+    // الأولوية: اللي المفروض يحصل، ولو المكان مشغول (أو مسدود قدام) نجرب اتجاه تاني
+    const order = shouldBend ? [CW[dir], CCW[dir], dir] : [dir, CW[dir], CCW[dir]];
+    const cands = order.map(nd => at(nd));
+    const STEP = L + 2 * GP;
+    // فحص المكان الفاضي (بهامش pad عشان حجرين من أذرع مختلفة ما يلزقوش في بعض بالطول)؛ آخر حجر مستثنى
+    const free = (x, y, w, h, pad) => {
+      for(const r of this.occupied){
+        if(prev && r.x === prev.px && r.y === prev.py) continue;
+        if(Math.abs(x - r.x) < (w + r.w) / 2 + pad && Math.abs(y - r.y) < (h + r.h) / 2 + pad) return false;
+      }
+      return true;
+    };
+    const runFree = (c, pad) => {
+      const dx = c.newDir === 'right' ? 1 : c.newDir === 'left' ? -1 : 0;
+      const dy = c.newDir === 'bottom' ? 1 : c.newDir === 'top' ? -1 : 0;
+      const w = dx ? L : W, h = dx ? W : L;
+      let k = 0;
+      for(let i = 1; i <= 3; i++){
+        if(free(c.nx + dx * STEP * i, c.ny + dy * STEP * i, w, h, pad)) k++; else break;
+      }
+      return k;
+    };
+    for(const pad of [16, 9, 1]){
+      let best = null, bestRun = -1;
+      for(const c of cands){
+        if(!free(c.nx, c.ny, c.tw, c.th, pad)) continue;
+        const r = runFree(c, pad);
+        if(r >= 3) return c;
+        if(r > bestRun){ best = c; bestRun = r; }
+      }
+      if(best) return best;
+    }
+    return this.leastOverlap(cands);
+  }
+}
+
+/* =====================================================================
+   ذكاء اصطناعي احترافي عادل (AI - 4 مستويات)
+   ===================================================================== */
+function chooseAIMove(engine, playerIdx, level){
+  const legal = engine.getLegalMoves(playerIdx);
+  if(!legal.length) return null;
+
+  if(level === 'easy'){
+    return legal[Math.floor(Math.random() * legal.length)];
+  }
+
+  const scored = legal.map(mv => {
+    let score = 0;
+    const tile = mv.tile;
+    const isDouble = (tile.a === tile.b);
+
+    let exposed = mv.exposedPip || 0;
+    if(engine.cfg.scoringVariant === 'fives'){
+      const sum = engine.previewEndsTotal(mv);
+      if(sum > 0 && sum % 5 === 0){
+        score += (sum / 5) * 25;
+      }
+    }
+
+    if(level === 'normal'){
+      score += (tile.a + tile.b) * 1.5;
+      if(isDouble) score += 4;
+    } else if(level === 'hard' || level === 'expert'){
+      score += (tile.a + tile.b) * 2;
+      if(isDouble) score += 6;
+
+      const hand = engine.hands[playerIdx];
+      const matchCount = hand.filter(t => t !== tile && (t.a === exposed || t.b === exposed)).length;
+      score += matchCount * 5;
+
+      if(level === 'expert'){
+        const nextOpponent = (playerIdx + 1) % engine.numPlayers;
+        if(engine.passedPips[nextOpponent] && engine.passedPips[nextOpponent].has(exposed)){
+          score += 18;
+        }
+        if(engine.cfg.playerCount === '4p_team'){
+          const partner = (playerIdx + 2) % 4;
+          if(engine.passedPips[partner] && engine.passedPips[partner].has(exposed)){
+            score -= 14;
+          }
+        }
+      }
+    }
+
+    return { move: mv, score };
+  });
+
+  scored.sort((a,b) => b.score - a.score);
+  return scored[0].move;
+}
+
+/* =====================================================================
+   الواجهة والتحكم والتفاعل
+   ===================================================================== */
+let G = null;
+
+function initMatch(){
+  if(NET.mode === 'client'){ toast('المضيف هو اللي بيبدأ المباراة الجديدة', 1800); return; }
+  if(NET.mode === 'host'){ CFG.playerCount = NET.playerCount; NET.matchId++; }
+  clearTimeout(aiTimer);
+  autoBusy = false; pendingHumanPass = false;
+  selectedId = null; selMoves = []; ghostList = []; lastPlacedAnim = null;
+  userZoom = 1; panX = 0; panY = 0;
+  G = new DominoEngine({...CFG}); // نسخة مستقلة: تغيير الإعدادات مبيأثرش على المباراة الجارية
+  applyLayout();
+  AU.play('tap');
+  renderAll();
+  checkTurnRequirements();
+}
+
+function renderAll(){
+  if(selectedId && !(myTurnNow() && G.hands[0].some(t => t.id === selectedId))){
+    selectedId = null; selMoves = []; ghostList = [];
+  }
+  updateStatus();
+  updateScores();
+  renderHand();
+  dirty = true;
+  if(NET.mode === 'host') broadcastState();
+}
+
+function updateStatus(){
+  const isMyTurn = (G.turn === 0);
+  const pName = (G.turn === 0) ? 'أنت' : (G.cfg.playerCount === '4p_team' && G.turn === 2 ? 'شريكك' : `لاعب ${seatNo(G.turn)}`);
+  if(G.matchOver){
+    const wName = (G.matchWinner === 0 || (G.cfg.playerCount === '4p_team' && G.matchWinner === 0)) ? 'أنت فزت بالمباراة! 🏆' : 'فاز المنافس بالمباراة!';
+    $('st').innerHTML = `<b>${wName}</b>`;
+  } else if(G.roundOver){
+    $('st').innerHTML = `<b>انتهت الجولة! جاري بدء جولة جديدة...</b>`;
+  } else {
+    $('st').innerHTML = isMyTurn ? (selectedId ? 'اضغط على المكان المضيء على الطاولة لتلعب عليه 👆' : (G.mustDrawOpeningDouble(0) ? 'ما معاكش بفّة — اضغط سحب 🁓' : 'دورك الآن — اضغط على حجر (ضغطتين = لعب سريع)')) : `دور <b>${pName}</b> (يفكر...)`;
+  }
+}
+
+function updateScores(){
+  const isTeam = (G.cfg.playerCount === '4p_team');
+  $('t0-name').textContent = isTeam ? 'فريقنا (1 و 3)' : 'أنا';
+  $('t1-name').textContent = isTeam ? 'الخصوم (2 و 4)' : (G.cfg.playerCount === '2p' ? 'الكمبيوتر' : 'الخصوم');
+
+  $('t0-score').textContent = G.scores[0];
+  $('t1-score').textContent = isTeam ? G.scores[1] : (G.cfg.playerCount === '2p' ? G.scores[1] : Math.max(...G.scores.slice(1)));
+
+  const modeInfo = (G.cfg.modeVariant === 'american')
+    ? (G.fourDirectionsOpened ? 'أمريكي (الأربع جهات مفتوحة 🔓)' : `أمريكي (${G.openedDirectionsCount}/4 جهات مفتوحة 🔒)`)
+    : 'كلاسيكي (طرفان فقط)';
+  $('t0-sub').textContent = `الهدف: ${G.currentGoal} (${modeInfo})`;
+  $('t1-sub').textContent = `الهدف: ${G.currentGoal} (${G.cfg.scoringVariant === 'fives' ? 'مضاعفات 5' : 'نقاط عادية'})`;
+
+  /* عدد الأحجار مع كل لاعب */
+  {const n=i=>G.hands[i]?G.hands[i].length:0;
+   if(isTeam){
+    $('t0-cnt').textContent=`معايا ${n(0)} · شريكي ${n(2)}`;
+    $('t1-cnt').textContent=`معاهم ${n(1)} و ${n(3)}`;
+   }else if(G.cfg.playerCount==='2p'){
+    $('t0-cnt').textContent=`معايا ${n(0)} ورقة`;
+    $('t1-cnt').textContent=`معاه ${n(1)} ورقة`;
+   }else{
+    $('t0-cnt').textContent=`معايا ${n(0)} ورقة`;
+    $('t1-cnt').textContent='معاهم '+G.hands.slice(1).map((h,i)=>h.length).join(' · ');
+   }}
+  $('team0').classList.toggle('on', G.turn % 2 === 0);
+  $('team1').classList.toggle('on', G.turn % 2 === 1);
+
+  $('boneyard-info').textContent = (G.cfg.playerCount === '2p') ? `المخزون: ${G.boneyard.length} حجر` : 'لا يوجد مخزون';
+  const myTurn = (G.turn === 0 && !G.roundOver && !G.matchOver);
+  const drawOk = myTurn && G.canDraw(0);
+  const passOk = myTurn && G.canPass(0);
+  $('draw-btn').disabled = !drawOk;
+  $('draw-btn').textContent = ((G.board.length > 0 && myTurn && !G.hasLegalMove(0)) || (G.board.length === 0 && myTurn && G.mustDrawOpeningDouble(0))) ? drawLabel() : 'سحب حجر 🁓';
+  $('pass-btn').disabled = !passOk;
+  $('pass-btn').style.display = passOk ? '' : 'none'; // يظهر فقط عند الحاجة للتمرير
+}
+
+/* ---------- حالة واجهة اللعب ---------- */
+let freshId = null, autoBusy = false, aiTimer = null, pendingHumanPass = false;
+let lastTap = { id: null, t: 0 };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const myTurnNow = () => !!G && G.turn === 0 && !G.roundOver && !G.matchOver;
+const isOpeningDouble = () => G.board.length === 0 && G.initialRequiredDouble === 'any_double';
+const hasDoubleIn = p => G.hands[p].some(t => t.a === t.b);
+
+function drawLabel(){
+  const lim = G.maxAllowedDraws;
+  return isFinite(lim) ? `سحب حجر 🁓 (${G.drawsThisTurn}/${lim})` : `سحب حجر 🁓 (${G.drawsThisTurn})`;
+}
+
+/* ---------- اليد: ترتيب تلقائي + أحجار canvas عالية الجودة ---------- */
+function renderHand(){
+  const handEl = $('hand-container');
+  const keepScroll = handEl.scrollLeft;
+  handEl.innerHTML = '';
+  if(!G) return;
+  const hand = G.hands[0];
+  const legal = myTurnNow() ? G.getLegalMoves(0) : [];
+  const anyPlayable = legal.length > 0;
+
+  // ترتيب أوتوماتيك: الأصغر لليسار والأكبر لليمين، والبفّة جنب أرقامها
+  const items = hand.map((tile, idx) => ({ tile, idx })).sort((x, y) => {
+    const hx = Math.max(x.tile.a, x.tile.b), hy = Math.max(y.tile.a, y.tile.b);
+    return hx - hy || Math.min(x.tile.a, x.tile.b) - Math.min(y.tile.a, y.tile.b);
+  });
+  let H = clamp(Math.round(window.innerHeight * .105), 62, 90);
+  if(items.length > 11) H = Math.round(H * .88);
+  handEl.style.minHeight = (H + 42) + 'px';
+
+  const frag = document.createDocumentFragment();
+  items.forEach(({ tile, idx }) => {
+    const moves = legal.filter(m => m.tileIdx === idx);
+    const playable = moves.length > 0;
+    const d = document.createElement('div');
+    d.className = 'domino-tile' + (playable ? ' playable' : '') + (anyPlayable && !playable ? ' dim' : '') +
+                  (selectedId === tile.id ? ' sel' : '') + (freshId === tile.id ? ' fresh' : '');
+    d.dataset.id = tile.id;
+    d.appendChild(makeHandCanvas(Math.max(tile.a, tile.b), Math.min(tile.a, tile.b), H));
+    bindTile(d, { tile, idx, moves });
+    frag.appendChild(d);
+  });
+  handEl.appendChild(frag);
+  handEl.scrollLeft = keepScroll;
+
+  if(freshId){                                   // الحجر اللي اتسحب: نوريه
+    const el = handEl.querySelector(`[data-id="${freshId}"]`);
+    if(el) handEl.scrollLeft = el.offsetLeft - handEl.clientWidth / 2 + el.offsetWidth / 2;
+    const fid = freshId; setTimeout(() => { if(freshId === fid) freshId = null; }, 600);
+  }
+  updateHandScrollbar();
+}
+
+function updateHandSelection(){
+  document.querySelectorAll('#hand-container .domino-tile').forEach(el => el.classList.toggle('sel', el.dataset.id === selectedId));
+}
+function updateHandScrollbar(){
+  const el = $('hand-container'), wrap = $('hand-scroll-wrap'), sl = $('hand-scroll');
+  if(!el || !wrap || !sl) return;
+  const max = el.scrollWidth - el.clientWidth;
+  wrap.classList.toggle('on', max > 6);
+  if(max > 6) sl.value = Math.round(el.scrollLeft / max * 1000);
+}
+
+/* ---------- اختيار حجر ولعبه: ضغطة على الحجر ← ضغطة على مكانه ---------- */
+function selectTile(id){
+  if(!myTurnNow()) return false;
+  const idx = G.hands[0].findIndex(t => t.id === id);
+  if(idx < 0) return false;
+  const moves = G.getLegalMoves(0).filter(m => m.tileIdx === idx);
+  if(!moves.length){ gmsg('الحجر ده مش بيتلعب دلوقتي ❌', 900); return false; }
+  selectedId = id; selMoves = moves; ghostList = moves.map(ghostFor);
+  updateHandSelection(); updateStatus(); dirty = true;
+  AU.play('tap');
+  return true;
+}
+function clearSelection(){
+  selectedId = null; selMoves = []; ghostList = [];
+  updateHandSelection(); if(G) updateStatus(); dirty = true;
+}
+function playSelected(move){
+  clearSelection();
+  executeMove(0, move);
+}
+
+function onTileTap(g){
+  if(!myTurnNow()) { gmsg('استنى دورك ⏳', 800); return; }
+  if(autoBusy) return;
+  if(!g.moves.length){ gmsg('الحجر ده مش بيتلعب دلوقتي ❌', 900); return; }
+  const now = performance.now();
+  const dbl = lastTap.id === g.tile.id && now - lastTap.t < 340;
+  lastTap = { id: g.tile.id, t: now };
+  if(dbl && g.moves.length === 1){               // ضغطتين + مكان واحد بس = يتلعب لوحده
+    lastTap.id = null;
+    playSelected(g.moves[0]);
+    return;
+  }
+  if(selectedId === g.tile.id && !dbl){ clearSelection(); return; }   // ضغطة تانية بعد وقت = إلغاء الاختيار
+  selectTile(g.tile.id);
+}
+
+/* ---------- الحالة والنتيجة ---------- */
+function executeMove(playerIdx, move){
+  if(NET.mode === 'client'){
+    netBusy(); netSend({ t: 'move', id: move.tile.id, endId: move.endId });
+    selectedId = null; selMoves = []; ghostList = []; dirty = true;
+    return;
+  }
+  AU.play('clack');
+  const wasOpened = G.fourDirectionsOpened;
+  const res = G.playMove(playerIdx, move);
+
+  if(res.error){
+    gmsg(res.error, 2000);
+    return;
+  }
+
+  // الشاشة تنظم نفسها: الكاميرا ترجع للمنتصف وتتناسب مع حجم الرقعة
+  selectedId = null; selMoves = []; ghostList = [];
+  userZoom = 1; panX = 0; panY = 0;
+  lastPlacedAnim = { tileIndex: G.board.length - 1, startTime: performance.now(), duration: 340 };
+  dirty = true;
+
+  if(G.cfg.modeVariant === 'american' && !wasOpened && G.fourDirectionsOpened){
+    AU.play('win');
+    gmsg('🌟 تم فتح الجهات الأربع بالكامل! اللعب الحر متاح الآن على أي طرف', 2500);
+  }
+
+  if(res.pointsGained > 0){
+    AU.play('score');
+    gmsg(`🎉 +${res.pointsGained} نقاط خمسات!`, 1500);
+  }
+
+  renderAll();
+
+  if(res.roundOver){
+    handleRoundEnd(res.reason);
+  } else if(G.matchOver){
+    toast('🏁 وصلنا لهدف المباراة!', 1800, () => showMatchEndModal());
+  } else {
+    checkTurnRequirements();
+  }
+}
+
+
+function handleRoundEnd(reason, noReset){
+  AU.play('win');
+  let msg = '';
+  const pN = i => i === 0 ? 'أنت' : (G.cfg.playerCount === '4p_team' && i === 2) ? 'شريكك' : `اللاعب ${seatNo(i)}`;
+  if(reason === 'domino'){
+    msg = `🏆 ${pN(G.roundWinner)} خلّص أحجاره!` + (G.cfg.scoringVariant === 'fives' ? ` (اتخصم ${G.roundPenalty||0} نقطة من الخصم)` : ` (+${G.roundBonus} نقطة)`);
+  } else if(G.roundWinner === -1){
+    msg = '🔒 قفلة متعادلة!';
+  } else {
+    // في وضع الفرق roundWinner رقم الفريق (0 = فريقك)
+    const w = (G.cfg.playerCount === '4p_team') ? (G.roundWinner === 0 ? 'فريقك' : 'الخصوم') : pN(G.roundWinner);
+    msg = `🔒 قفلة! فاز ${w} (+${G.roundBonus} نقطة)`;
+  }
+
+  if(G.escalated){
+    msg += `\n${G.escalateMsg}`;
+    G.escalated = false;
+  }
+
+  toast(msg, 3200, () => {
+    if(G.matchOver){
+      showMatchEndModal();
+    } else if(!noReset){
+      G.resetRound();
+      renderAll();
+      checkTurnRequirements();
+    }
+  });
+}
+
+/* إحصائيات: بنسجّل نتيجة المباراة أونلاين بس (مع بشر) في game_results */
+async function recDomino(won){
+  try{
+    const C=window.CFG; if(!window.supabase||!C||!C.SB_URL) return;
+    const sb=supabase.createClient(C.SB_URL,C.SB_KEY),{data}=await sb.auth.getSession(),u=data.session&&data.session.user;
+    if(!u) return;
+    await sb.from('game_results').insert({game:'domino',won:!!won,opp_ids:[],match_key:'domino:'+NET.code+':'+Date.now()});
+  }catch(e){}
+}
+function showMatchEndModal(){
+  const isWinner = (G.matchWinner === 0 || (G.cfg.playerCount === '4p_team' && G.matchWinner === 0));
+  if(NET.mode !== 'local' && !G._rec){ G._rec = 1; recDomino(isWinner); }
+  const ov = $('ov');
+  ov.innerHTML = `<div class="card">
+    <h2>${isWinner ? '🎉 ألف مبروك الفوز بالبطولة! 🏆' : 'حظ أوفر في المباراة القادمة!'}</h2>
+    <p>النتيجة النهائية: ${G.scores.join(' - ')}</p>
+    <p>تم استيفاء شرط الفوز والوصول لهدف المباراة (${G.currentGoal} نقطة).</p>
+    ${NET.mode === 'client' ? '<p>بانتظار المضيف لبدء مباراة جديدة...</p>' : '<button id="play-again" class="full" style="font-size:18px;margin-top:12px">مباراة جديدة 🚀</button>'}
+  </div>`;
+  ov.classList.add('on');
+  if($('play-again')) $('play-again').onclick = () => {
+    ov.classList.remove('on');
+    initMatch();
+  };
+}
+
+// ---------- السحب والباص والذكاء الاصطناعي ----------
+function autoPassHuman(kind){
+  if(pendingHumanPass) return;
+  pendingHumanPass = true;
+  gmsg(kind === 'opening' ? 'ما معاكش بفّة — الدور على الخصم 🔁' : 'مفيش حجر مناسب ومفيش سحب — باص تلقائي ⏳', 1500);
+  setTimeout(() => {
+    pendingHumanPass = false;
+    if(!myTurnNow()) return;
+    if(kind === 'opening'){
+      if(G.mustPassOpening(0)){ G.passOpening(0); renderAll(); checkTurnRequirements(); }
+    } else if(G.canPass(0) && !G.hasLegalMove(0)){
+      const r = G.passTurn(0);
+      renderAll();
+      if(r.roundOver) handleRoundEnd('blocked'); else checkTurnRequirements();
+    }
+  }, 1500);
+}
+
+function checkTurnRequirements(){
+  if(!G || G.matchOver || G.roundOver) return;
+  if(NET.mode === 'client') return;
+  clearTimeout(aiTimer);
+
+  if(G.turn === 0){
+    if(autoBusy) return;
+    if(isOpeningDouble() && !hasDoubleIn(0)){
+      if(G.mustDrawOpeningDouble(0)) gmsg(`ما معاكش بفّة — اضغط سحب (لحد ${DominoEngine.OPENING_DRAWS} أحجار) 🁓`, 2400);
+      else autoPassHuman('opening');
+      return;
+    }
+    if(G.getLegalMoves(0).length === 0){
+      if(G.canDraw(0)) gmsg(isFinite(G.maxAllowedDraws) ? `لا يوجد حجر مناسب! اسحب حجراً (${G.drawsThisTurn}/${G.maxAllowedDraws}) 🁓` : 'لا يوجد حجر مناسب! اضغط سحب 🁓', 1800);
+      else autoPassHuman('pass');
+    }
+    return;
+  }
+  if(isRemote(G.turn)){ remoteTurnCheck(G.turn); return; }
+  aiTimer = setTimeout(aiStep, 650 + Math.random() * 450);
+}
+
+function aiStep(){
+  if(!G || NET.mode === 'client' || G.matchOver || G.roundOver || G.turn === 0) return;
+  const p = G.turn;
+  if(isRemote(p)) return;
+
+  // بحث الكمبيوتر عن البفّة في أول الجولة (سحبتين ثم الدور للخصم)
+  if(isOpeningDouble() && !hasDoubleIn(p)){
+    if(G.mustDrawOpeningDouble(p)){
+      G.drawTile(p); AU.play('tap'); renderAll(); clearTimeout(aiTimer); aiTimer = setTimeout(aiStep, 430);
+    } else {
+      const nxt = (p + 1) % G.numPlayers;
+      gmsg(`اللاعب ${p + 1} ما لقاش بفّة — الدور على ${nxt === 0 ? 'أنت' : 'اللاعب ' + (nxt + 1)} 🔁`, 1300);
+      aiTimer = setTimeout(() => {
+        if(G.turn !== p || G.roundOver) return;
+        G.passOpening(p); renderAll(); checkTurnRequirements();
+      }, 1300);
+    }
+    return;
+  }
+
+  const legal = G.getLegalMoves(p);
+  if(legal.length > 0){
+    executeMove(p, chooseAIMove(G, p, G.cfg.aiDiff));
+    return;
+  }
+  if(G.canDraw(p)){
+    G.drawTile(p); AU.play('tap'); renderAll(); clearTimeout(aiTimer); aiTimer = setTimeout(aiStep, 430);
+    return;
+  }
+  gmsg(`اللاعب ${p + 1} باص (تمرير الدور) ⏳`, 1200);
+  aiTimer = setTimeout(() => {
+    if(G.turn !== p || G.roundOver) return;
+    const r = G.passTurn(p);
+    renderAll();
+    if(r.roundOver) handleRoundEnd('blocked'); else checkTurnRequirements();
+  }, 1200);
+}
+
+// سحب اللاعب: ضغطة واحدة تسحب أحجار تباعاً لحد ما يلاقي حجر يلعبه (أو يوصل للحد المسموح/يخلص المخزون)
+async function humanDraw(){
+  if(autoBusy || !myTurnNow() || !G.canDraw(0)) return;
+  if(NET.mode === 'client'){ clearSelection(); netBusy(); netSend({ t: 'draw' }); return; }
+  autoBusy = true;
+  clearSelection();
+  const gAtStart = G;
+  try{
+    while(G === gAtStart && myTurnNow() && G.canDraw(0)){
+      const t = G.drawTile(0);
+      if(!t) break;
+      freshId = t.id; AU.play('tap'); renderAll();
+      if(G.board.length === 0){
+        if(hasDoubleIn(0)){ gmsg('لقيت بفّة! 🎉 العبها', 1500); break; }
+      } else if(G.hasLegalMove(0)){
+        gmsg(`تم سحب [${t.a} | ${t.b}] — تقدر تلعب دلوقتي ✨`, 1400); break;
+      }
+      await sleep(420);
+    }
+  } finally {
+    autoBusy = false;
+  }
+  if(G === gAtStart) checkTurnRequirements();
+}
+
+$('draw-btn').onclick = humanDraw;
+
+$('pass-btn').onclick = () => {
+  if(!myTurnNow() || autoBusy) return;
+  if(G.mustDrawOpeningDouble(0)){
+    gmsg('لازم تسحب الأول عشان تلاقي بفّة.', 1600);
+    return;
+  }
+  if(G.hasLegalMove(0)){
+    gmsg('لديك حجر يمكن لعبه! لا يمكنك الباص.', 1600);
+    return;
+  }
+  if(!G.canPass(0)){
+    gmsg('اسحب أولاً قبل الباص!', 1600);
+    return;
+  }
+  if(NET.mode === 'client'){ netBusy(); netSend({ t: 'pass' }); return; }
+  const passRes = G.passTurn(0);
+  renderAll();
+  if(passRes.roundOver){
+    handleRoundEnd('blocked');
+  } else {
+    checkTurnRequirements();
+  }
+};
+
+
+/* =====================================================================
+   نظام خامات وألوان طاولة اللعب الفاخرة (Table Themes & Materials)
+   ===================================================================== */
+const TABLE_THEMES = {
+  casino_green: {
+    id: 'casino_green',
+    name: 'أخضر كازينو كلاسيكي',
+    type: 'felt',
+    bg: '#0e4728',
+    feltCenter: '#145c34',
+    feltEdge: '#0a351d',
+    woodRail: '#3a200e',
+    goldInlay: '#d4af37'
+  },
+  royal_emerald: {
+    id: 'royal_emerald',
+    name: 'زمردي ملكي فاخر',
+    type: 'felt',
+    bg: '#063d2e',
+    feltCenter: '#0b533f',
+    feltEdge: '#04281e',
+    woodRail: '#2b1d0c',
+    goldInlay: '#e5c05d'
+  },
+  navy_blue: {
+    id: 'navy_blue',
+    name: 'كحلي مخملي ملكي',
+    type: 'felt',
+    bg: '#0c2340',
+    feltCenter: '#133560',
+    feltEdge: '#08172c',
+    woodRail: '#1a1d24',
+    goldInlay: '#c5a059'
+  },
+  burgundy: {
+    id: 'burgundy',
+    name: 'نبيتي مخملي (بورجوندي)',
+    type: 'felt',
+    bg: '#4a0e17',
+    feltCenter: '#631420',
+    feltEdge: '#33080f',
+    woodRail: '#20080c',
+    goldInlay: '#e6be60'
+  },
+  warm_wood: {
+    id: 'warm_wood',
+    name: 'خشب جوز دافئ',
+    type: 'wood',
+    bg: '#54361c',
+    feltCenter: '#6e4726',
+    feltEdge: '#3d2511',
+    woodRail: '#2a1809',
+    goldInlay: '#e5c05d'
+  },
+  dark_mahogany: {
+    id: 'dark_mahogany',
+    name: 'ماهوجني داكن فاخر',
+    type: 'wood',
+    bg: '#2b140e',
+    feltCenter: '#3d1d14',
+    feltEdge: '#1c0c08',
+    woodRail: '#120704',
+    goldInlay: '#c99e3a'
+  },
+  charcoal_matte: {
+    id: 'charcoal_matte',
+    name: 'فحم أسود حديث (مات)',
+    type: 'charcoal',
+    bg: '#181b1f',
+    feltCenter: '#24282e',
+    feltEdge: '#101215',
+    woodRail: '#0b0c0e',
+    goldInlay: '#a0aab8'
+  },
+  luxury_leather: {
+    id: 'luxury_leather',
+    name: 'جلد طبيعي محبوك',
+    type: 'leather',
+    bg: '#2e1c14',
+    feltCenter: '#3d251b',
+    feltEdge: '#20120c',
+    woodRail: '#130a06',
+    goldInlay: '#d9a74a'
+  }
+};
+
+function hexToRgb(hex){
+  hex = String(hex||'').replace(/^#/, '');
+  if(hex.length === 3) hex = hex.split('').map(c=>c+c).join('');
+  const num = parseInt(hex, 16) || 0;
+  return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
+}
+
+function rgbToHex(r, g, b){
+  const c = v => Math.max(0, Math.min(255, Math.round(v)));
+  return '#' + [c(r), c(g), c(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+}
+
+function createCustomTheme(hex){
+  const { r, g, b } = hexToRgb(hex);
+  return {
+    id: 'custom',
+    name: 'لون مخصص',
+    type: 'felt',
+    bg: hex,
+    feltCenter: rgbToHex(r * 1.25, g * 1.25, b * 1.25),
+    feltEdge: rgbToHex(r * 0.65, g * 0.65, b * 0.65),
+    woodRail: rgbToHex(r * 0.45, g * 0.4, b * 0.35),
+    goldInlay: '#d4af37'
+  };
+}
+
+let currentTableThemeKey = 'casino_green';
+let customTableColorHex = '#0e4728';
+
+try {
+  currentTableThemeKey = localStorage.getItem('domino_table_theme') || 'casino_green';
+  customTableColorHex = localStorage.getItem('domino_table_custom_hex') || '#0e4728';
+}catch(e){}
+
+function getCurrentTheme(){
+  if(currentTableThemeKey === 'custom'){
+    return createCustomTheme(customTableColorHex);
+  }
+  return TABLE_THEMES[currentTableThemeKey] || TABLE_THEMES.casino_green;
+}
+
+function applyThemeVariables(t){
+  document.documentElement.style.setProperty('--bg', t.bg);
+  document.documentElement.style.setProperty('--felt', t.feltCenter);
+  document.documentElement.style.setProperty('--panel', t.feltEdge);
+  document.documentElement.style.setProperty('--woodRail', t.woodRail);
+  document.documentElement.style.setProperty('--goldInlay', t.goldInlay);
+}
+
+function setTableTheme(key, hex = null){
+  currentTableThemeKey = key;
+  if(hex) customTableColorHex = hex;
+  try {
+    localStorage.setItem('domino_table_theme', currentTableThemeKey);
+    if(hex) localStorage.setItem('domino_table_custom_hex', customTableColorHex);
+  }catch(e){}
+  const theme = getCurrentTheme();
+  applyThemeVariables(theme);
+  renderBoard();
+}
+
+/* =====================================================================
+   محرك الرسم: أحجار 3D بجودة عالية + كاش (Sprites) + حلقة رسم 60fps
+   ===================================================================== */
+const canvas = $('board-canvas');
+const ctx = canvas.getContext('2d', { alpha: false });
+let DPR = Math.min(window.devicePixelRatio || 1, 2.5);
+let viewW = 0, viewH = 0;
+const RAIL = 14;
+const T_L = 54, T_W = 27;                 // نفس أبعاد المحرك (طول/عرض الحجر)
+
+let panX = 0, panY = 0, userZoom = 1;     // تحريك/تقريب يدوي (يرجع تلقائياً بعد كل لعبة)
+let dirty = true, lastFrameT = 0, viewTouching = false;
+let lastPlacedAnim = null;
+let selectedId = null, selMoves = [], ghostList = [];
+const cam = { s: 1, cx: 0, cy: 0, vz: 1, vpx: 0, vpy: 0, init: false };
+
+function rr(g, x, y, w, h, r){
+  r = Math.max(0, Math.min(r, w / 2, h / 2));
+  g.beginPath();
+  g.moveTo(x + r, y);
+  g.arcTo(x + w, y, x + w, y + h, r);
+  g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r);
+  g.arcTo(x, y, x + w, y, r);
+  g.closePath();
+}
+
+/* ---------------- نقاط الحجر ---------------- */
+function pipPts(n, u, vert){
+  const a = .27 * u, L = .31 * u, S = .215 * u;
+  switch(n){
+    case 1: return [[0, 0]];
+    case 2: return [[-a, -a], [a, a]];
+    case 3: return [[-a, -a], [0, 0], [a, a]];
+    case 4: return [[-a, -a], [a, -a], [-a, a], [a, a]];
+    case 5: return [[-a, -a], [a, -a], [0, 0], [-a, a], [a, a]];
+    case 6: return vert
+      ? [[-S, -L], [S, -L], [-S, 0], [S, 0], [-S, L], [S, L]]
+      : [[-L, -S], [0, -S], [L, -S], [-L, S], [0, S], [L, S]];
+  }
+  return [];
+}
+
+function paintPip(g, x, y, r){
+  g.fillStyle = 'rgba(255,255,255,.92)';                    // حافة مضيئة أسفل-يمين (تجويف)
+  g.beginPath(); g.arc(x + r * .2, y + r * .22, r * 1.06, 0, 6.2832); g.fill();
+  const lg = g.createLinearGradient(x - r, y - r, x + r, y + r);
+  lg.addColorStop(0, '#000'); lg.addColorStop(.6, '#161616'); lg.addColorStop(1, '#3a3a3a');
+  g.fillStyle = lg;
+  g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.fill();
+  g.fillStyle = 'rgba(255,255,255,.22)';                    // لمعة صغيرة
+  g.beginPath(); g.arc(x + r * .38, y + r * .4, r * .22, 0, 6.2832); g.fill();
+}
+
+/* ---------------- جسم الحجر (وجه + سُمك + لمعة) ---------------- */
+function paintBody(g, w, h, pa, pb, spin, sc){
+  const isV = h > w, r = 4.6 * sc, dep = 3.3 * sc, x = -w / 2, y = -h / 2;
+
+  // السُمك (الجانب السفلي)
+  const sg = g.createLinearGradient(0, y + dep, 0, y + h + dep);
+  sg.addColorStop(0, '#d2c5ab'); sg.addColorStop(1, '#a29276');
+  g.fillStyle = sg; rr(g, x, y + dep, w, h, r); g.fill();
+  g.strokeStyle = 'rgba(70,52,28,.5)'; g.lineWidth = .9 * sc;
+  rr(g, x + .4 * sc, y + dep + .4 * sc, w - .8 * sc, h - .8 * sc, r); g.stroke();
+
+  // الوجه العلوي العاجي
+  const fg = g.createLinearGradient(x, y, x + w * .9, y + h);
+  fg.addColorStop(0, '#ffffff'); fg.addColorStop(.45, '#fbf7ee'); fg.addColorStop(1, '#ebe2cf');
+  g.fillStyle = fg; rr(g, x, y, w, h, r); g.fill();
+
+  g.save(); rr(g, x, y, w, h, r); g.clip();
+  const bl = g.createLinearGradient(x, y, x + w, y + h);          // حافة مشطوفة
+  bl.addColorStop(0, 'rgba(255,255,255,.95)'); bl.addColorStop(.5, 'rgba(255,255,255,0)'); bl.addColorStop(1, 'rgba(150,125,85,.5)');
+  g.strokeStyle = bl; g.lineWidth = 2.2 * sc;
+  rr(g, x + 1.1 * sc, y + 1.1 * sc, w - 2.2 * sc, h - 2.2 * sc, r - .8 * sc); g.stroke();
+  const gl = g.createRadialGradient(x + w * .28, y + h * .16, 0, x + w * .28, y + h * .16, Math.max(w, h) * .8); // لمعة
+  gl.addColorStop(0, 'rgba(255,255,255,.6)'); gl.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gl; g.fillRect(x, y, w, h);
+  g.restore();
+
+  g.strokeStyle = spin ? '#e5c05d' : 'rgba(120,100,70,.55)';
+  g.lineWidth = (spin ? 1.7 : .8) * sc;
+  rr(g, x, y, w, h, r); g.stroke();
+
+  // الفاصل المحفور
+  const m = 3 * sc;
+  g.lineCap = 'round';
+  g.strokeStyle = '#8a7c66'; g.lineWidth = 1.2 * sc; g.beginPath();
+  if(isV){ g.moveTo(x + m, 0); g.lineTo(x + w - m, 0); } else { g.moveTo(0, y + m); g.lineTo(0, y + h - m); }
+  g.stroke();
+  g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = .8 * sc; g.beginPath();
+  if(isV){ g.moveTo(x + m, .95 * sc); g.lineTo(x + w - m, .95 * sc); } else { g.moveTo(.95 * sc, y + m); g.lineTo(.95 * sc, y + h - m); }
+  g.stroke();
+
+  // مسمار نحاسي صغير في المنتصف
+  const rv = Math.min(w, h) * .05;
+  const rg = g.createRadialGradient(-.3 * rv, -.3 * rv, .1 * rv, 0, 0, rv);
+  rg.addColorStop(0, '#fff4b8'); rg.addColorStop(.5, '#d4af37'); rg.addColorStop(1, '#5a4106');
+  g.fillStyle = rg; g.beginPath(); g.arc(0, 0, rv, 0, 6.2832); g.fill();
+
+  // النقاط
+  const hw = isV ? w : w / 2, hh = isV ? h / 2 : h, u = Math.min(hw, hh), pr = u * .118;
+  const c1 = isV ? [0, -h / 4] : [-w / 4, 0], c2 = isV ? [0, h / 4] : [w / 4, 0];
+  pipPts(pa, u, isV).forEach(p => paintPip(g, c1[0] + p[0], c1[1] + p[1], pr));
+  pipPts(pb, u, isV).forEach(p => paintPip(g, c2[0] + p[0], c2[1] + p[1], pr));
+}
+
+/* ---------------- كاش الصور الجاهزة (Sprites) ---------------- */
+const spriteCache = new Map();
+function quantScale(s){ return Math.pow(2, Math.ceil(Math.log2(Math.max(s, .05)) * 4 - .001) / 4); }
+function newSpriteCanvas(wCss, hCss){
+  const c = document.createElement('canvas');
+  c.width = Math.ceil(wCss * DPR); c.height = Math.ceil(hCss * DPR);
+  const g = c.getContext('2d'); g.scale(DPR, DPR);
+  g.imageSmoothingQuality = 'high';
+  return { c, g };
+}
+function cacheGet(key, build){
+  let v = spriteCache.get(key);
+  if(!v){
+    if(spriteCache.size > 320) spriteCache.clear();
+    v = build(); spriteCache.set(key, v);
+  }
+  return v;
+}
+function getBodySprite(pa, pb, pw, ph, sq, spin){
+  const key = `b|${pa}|${pb}|${pw}|${ph}|${sq.toFixed(3)}|${spin ? 1 : 0}|${DPR}`;
+  return cacheGet(key, () => {
+    const w = pw * sq, h = ph * sq, pad = Math.ceil(8 * sq) + 3;
+    const cw = w + pad * 2, ch = h + pad * 2;
+    const { c, g } = newSpriteCanvas(cw, ch);
+    g.translate(cw / 2, ch / 2);
+    paintBody(g, w, h, pa, pb, spin, sq);
+    return { c, cw, ch };
+  });
+}
+function getShadowSprite(pw, ph, sq){
+  const key = `s|${pw}|${ph}|${sq.toFixed(3)}|${DPR}`;
+  return cacheGet(key, () => {
+    const w = pw * sq, h = ph * sq, pad = Math.ceil(22 * sq);
+    const cw = w + pad * 2, ch = h + pad * 2;
+    const { c, g } = newSpriteCanvas(cw, ch);
+    const BIG = 3000;                                  // حيلة: نرسم الشكل بره الصورة ونخلي الظل بس يدخل
+    g.fillStyle = '#000';
+    g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 10 * sq * DPR;
+    g.shadowOffsetX = (BIG + 1.5 * sq) * DPR; g.shadowOffsetY = 6 * sq * DPR;
+    rr(g, pad - BIG, pad, w, h, 4.6 * sq); g.fill();
+    g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 2.2 * sq * DPR;
+    g.shadowOffsetX = (BIG + .6 * sq) * DPR; g.shadowOffsetY = 3.4 * sq * DPR;
+    rr(g, pad - BIG, pad, w, h, 4.6 * sq); g.fill();
+    return { c, cw, ch };
+  });
+}
+/* حجر اليد (واقف) كـ canvas جاهز: حجمه بالـ CSS px */
+function makeHandCanvas(pa, pb, hCss){
+  const sq = hCss / T_L, w = T_W * sq, h = T_L * sq, hp = 10;
+  const cw = w + hp * 2, ch = h + hp * 2 + 4;
+  const el = document.createElement('canvas');
+  el.width = Math.ceil(cw * DPR); el.height = Math.ceil(ch * DPR);
+  el.style.width = cw + 'px'; el.style.height = ch + 'px';
+  const g = el.getContext('2d'); g.scale(DPR, DPR); g.imageSmoothingQuality = 'high';
+  const sh = getShadowSprite(T_W, T_L, sq), bd = getBodySprite(pa, pb, T_W, T_L, sq, false);
+  g.drawImage(sh.c, (cw - sh.cw) / 2, (ch - sh.ch) / 2 - 1, sh.cw, sh.ch);
+  g.drawImage(bd.c, (cw - bd.cw) / 2, (ch - bd.ch) / 2 - 2, bd.cw, bd.ch);
+  return el;
+}
+
+/* ---------------- خلفية الطاولة (بتترسم مرة وبتتخزن) ---------------- */
+let bgLayer = null, bgKey = '', noisePat = null;
+function mulberry32(a){ return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function getNoise(g){
+  if(noisePat) return noisePat;
+  const n = document.createElement('canvas'); n.width = n.height = 128;
+  const ng = n.getContext('2d'), id = ng.createImageData(128, 128), rnd = mulberry32(7);
+  for(let i = 0; i < id.data.length; i += 4){
+    const v = rnd() > .5 ? 255 : 0;
+    id.data[i] = id.data[i + 1] = id.data[i + 2] = v; id.data[i + 3] = rnd() * 16;
+  }
+  ng.putImageData(id, 0, 0);
+  noisePat = g.createPattern(n, 'repeat');
+  return noisePat;
+}
+function buildBackground(w, h, th){
+  bgLayer = bgLayer || document.createElement('canvas');
+  bgLayer.width = Math.round(w * DPR); bgLayer.height = Math.round(h * DPR);
+  const g = bgLayer.getContext('2d'); g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const rnd = mulberry32(11);
+
+  // إطار الخشب
+  const wg = g.createLinearGradient(0, 0, w, h);
+  wg.addColorStop(0, th.woodRail); wg.addColorStop(.5, '#1a0e07'); wg.addColorStop(1, '#0e0603');
+  g.fillStyle = wg; g.fillRect(0, 0, w, h);
+  g.strokeStyle = 'rgba(255,255,255,.05)'; g.lineWidth = 1;
+  for(let i = 0; i < 26; i++){
+    const y = rnd() * h; g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(w * .3, y + 5, w * .7, y - 5, w, y + rnd() * 6); g.stroke();
+  }
+  // خط التطعيم الذهبي
+  g.strokeStyle = th.goldInlay; g.lineWidth = 1.8; rr(g, RAIL - 2, RAIL - 2, w - (RAIL - 2) * 2, h - (RAIL - 2) * 2, 12); g.stroke();
+  g.strokeStyle = 'rgba(255,255,255,.18)'; g.lineWidth = .8; rr(g, RAIL - 3.2, RAIL - 3.2, w - (RAIL - 3.2) * 2, h - (RAIL - 3.2) * 2, 13); g.stroke();
+
+  // الجوخ
+  g.save(); rr(g, RAIL, RAIL, w - RAIL * 2, h - RAIL * 2, 10); g.clip();
+  const rad = g.createRadialGradient(w / 2, h / 2, 20, w / 2, h / 2, Math.max(w, h) * .75);
+  rad.addColorStop(0, th.feltCenter); rad.addColorStop(.7, th.bg); rad.addColorStop(1, th.feltEdge);
+  g.fillStyle = rad; g.fillRect(0, 0, w, h);
+
+  if(th.type === 'wood'){
+    g.strokeStyle = 'rgba(255,255,255,.04)'; g.lineWidth = 2;
+    for(let i = 0; i < h; i += 11){ g.beginPath(); g.moveTo(0, i); g.bezierCurveTo(w * .35, i + 6, w * .7, i - 6, w, i + 4); g.stroke(); }
+  } else {
+    g.globalAlpha = th.type === 'leather' ? .9 : .6;
+    g.fillStyle = getNoise(g); g.fillRect(0, 0, w, h);          // ملمس القماش
+    g.globalAlpha = 1;
+  }
+  if(th.type === 'leather'){
+    g.setLineDash([6, 6]); g.strokeStyle = 'rgba(212,175,55,.45)'; g.lineWidth = 1.2;
+    g.strokeRect(RAIL + 6, RAIL + 6, w - (RAIL + 6) * 2, h - (RAIL + 6) * 2); g.setLineDash([]);
+  }
+  const vg = g.createRadialGradient(w / 2, h / 2, Math.min(w, h) * .3, w / 2, h / 2, Math.max(w, h) * .78);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.42)');
+  g.fillStyle = vg; g.fillRect(0, 0, w, h);
+  [[0, 0, 0, 16, 'h'], [0, h, 0, h - 16, 'h'], [0, 0, 16, 0, 'v'], [w, 0, w - 16, 0, 'v']].forEach(([x0, y0, x1, y1]) => {   // ظل داخلي تحت الإطار
+    const sg = g.createLinearGradient(x0, y0, x1, y1);
+    sg.addColorStop(0, 'rgba(0,0,0,.5)'); sg.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = sg; g.fillRect(0, 0, w, h);
+  });
+  g.restore();
+}
+function ensureBackground(w, h){
+  const key = w + 'x' + h + '|' + currentTableThemeKey + '|' + customTableColorHex + '|' + DPR;
+  if(key === bgKey && bgLayer) return;
+  bgKey = key; buildBackground(w, h, getCurrentTheme());
+}
+
+/* ---------------- الكاميرا (تظبّط نفسها تلقائي) ---------------- */
+let fitAll = false;                    // ⤢ : عرض كل الرقعة (حتى لو الأحجار هتصغر)
+const MIN_READABLE = .62;              // أصغر مقياس مقروء قبل ما الكاميرا تبدأ تتابع اللعب بدل ما تصغّر
+function camTarget(w, h){
+  const b = G && G.board;
+  if(!b || !b.length) return { s: 1, cx: 0, cy: 0 };
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  for(const t of b){
+    x0 = Math.min(x0, t.px - t.pw / 2); x1 = Math.max(x1, t.px + t.pw / 2);
+    y0 = Math.min(y0, t.py - t.ph / 2); y1 = Math.max(y1, t.py + t.ph / 2);
+  }
+  const extra = 64;                                      // مساحة لمعاينة الحجر الجاي
+  const fit = Math.min((w - 28) / (x1 - x0 + extra * 2), (h - 28) / (y1 - y0 + extra * 2));
+  if(fitAll || fit >= MIN_READABLE) return { s: clamp(fit, .25, 1.45), cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 };
+
+  // الرقعة كبيرة: نثبّت المقياس المقروء ونتابع مكان اللعب
+  let fx, fy;
+  if(ghostList.length){                                  // حجر مختار: نوري أماكن اللعب بتاعته
+    let gx0 = 1e9, gx1 = -1e9, gy0 = 1e9, gy1 = -1e9;
+    for(const g of ghostList){ gx0 = Math.min(gx0, g.px); gx1 = Math.max(gx1, g.px); gy0 = Math.min(gy0, g.py); gy1 = Math.max(gy1, g.py); }
+    if((gx1 - gx0) * MIN_READABLE < w - 110 && (gy1 - gy0) * MIN_READABLE < h - 110){ fx = (gx0 + gx1) / 2; fy = (gy0 + gy1) / 2; }
+    else { fx = ghostList[0].px; fy = ghostList[0].py; }
+  } else {
+    // نوري الطرفين المفتوحين لو دخلوا في الشاشة، وإلا نتابع آخر حجر اتلعب
+    const ends = G.openEnds.filter(e => e.active);
+    let ex0 = 1e9, ex1 = -1e9, ey0 = 1e9, ey1 = -1e9;
+    for(const e of ends){ ex0 = Math.min(ex0, e.vx); ex1 = Math.max(ex1, e.vx); ey0 = Math.min(ey0, e.vy); ey1 = Math.max(ey1, e.vy); }
+    if(ends.length && (ex1 - ex0 + 100) * MIN_READABLE < w - 30 && (ey1 - ey0 + 100) * MIN_READABLE < h - 30){
+      fx = (ex0 + ex1) / 2; fy = (ey0 + ey1) / 2;
+    } else {
+      const last = b[b.length - 1]; fx = last.px; fy = last.py;
+    }
+  }
+  return { s: MIN_READABLE, cx: fx, cy: fy };
+}
+function stepCamera(dt, w, h){
+  const T = camTarget(w, h);
+  const k = cam.init ? 1 - Math.exp(-dt * 9) : 1;
+  const kv = viewTouching ? 1 : 1 - Math.exp(-dt * 14);
+  cam.init = true;
+  cam.s += (T.s - cam.s) * k; cam.cx += (T.cx - cam.cx) * k; cam.cy += (T.cy - cam.cy) * k;
+  cam.vz += (userZoom - cam.vz) * kv; cam.vpx += (panX - cam.vpx) * kv; cam.vpy += (panY - cam.vpy) * kv;
+  const moving = Math.abs(T.s - cam.s) > .0007 || Math.abs(T.cx - cam.cx) > .04 || Math.abs(T.cy - cam.cy) > .04 ||
+                 Math.abs(userZoom - cam.vz) > .001 || Math.abs(panX - cam.vpx) > .15 || Math.abs(panY - cam.vpy) > .15;
+  if(!moving){ cam.s = T.s; cam.cx = T.cx; cam.cy = T.cy; cam.vz = userZoom; cam.vpx = panX; cam.vpy = panY; }
+  return moving;
+}
+
+/* ---------------- مواضع المعاينة (الحجر الشفاف على الطاولة) ---------------- */
+function ghostFor(move){
+  const tile = move.tile, isDouble = tile.a === tile.b;
+  if(move.endId === 'center'){
+    return { move, px: 0, py: 0, pw: isDouble ? T_W : T_L, ph: isDouble ? T_L : T_W,
+             pips: [tile.a, tile.b], isSpinner: G.cfg.modeVariant === 'american' && isDouble, end: null };
+  }
+  const end = G.openEnds.find(e => e.id === move.endId);
+  const inner = tile.a === end.value ? tile.a : tile.b, outer = tile.a === end.value ? tile.b : tile.a;
+  const sn = G.calcSnakePosition(end, isDouble);
+  const pips = (sn.newDir === 'right' || sn.newDir === 'bottom') ? [inner, outer] : [outer, inner];
+  return { move, px: sn.nx, py: sn.ny, pw: sn.tw, ph: sn.th, pips, isSpinner: false, end };
+}
+function scr(px, py){
+  const S = cam.s * cam.vz;
+  return { x: viewW / 2 + cam.vpx + (px - cam.cx) * S, y: viewH / 2 + cam.vpy + (py - cam.cy) * S, S };
+}
+function pickGhost(x, y, tol, fallbackDist){
+  if(!ghostList.length) return null;
+  if(!ghostList[0].end) return ghostList[0];                    // أول حجر: أي ضغطة على الطاولة تكفي
+  let best = null, bd = 1e9, near = null, nd = 1e9;
+  for(const gh of ghostList){
+    const p = scr(gh.px, gh.py), S = p.S;
+    const dist = Math.hypot(x - p.x, y - p.y);
+    if(dist < nd){ nd = dist; near = gh; }
+    let d = null;
+    if(Math.abs(x - p.x) <= gh.pw * S / 2 + tol && Math.abs(y - p.y) <= gh.ph * S / 2 + tol) d = dist;
+    else {
+      const it = G.board.find(b => b.tile === gh.end.endTile);
+      if(it){
+        const q = scr(it.px, it.py);
+        if(Math.abs(x - q.x) <= it.pw * S / 2 + 8 && Math.abs(y - q.y) <= it.ph * S / 2 + 8) d = dist + 40;   // الضغط على الحجر نفسه
+      }
+    }
+    if(d !== null && d < bd){ bd = d; best = gh; }
+  }
+  if(!best && fallbackDist && nd <= fallbackDist) best = near;
+  return best;
+}
+
+/* ---------------- رسم الإطار ---------------- */
+function easeOutBack(t){ const c1 = 1.45, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); }
+function placeAnim(i, now){
+  if(lastPlacedAnim && i === lastPlacedAnim.tileIndex){
+    const t = clamp((now - lastPlacedAnim.startTime) / lastPlacedAnim.duration, 0, 1);
+    const e = easeOutBack(t);
+    return { dy: -(1 - e) * 34, alpha: clamp(t * 3, 0, 1), sc: .9 + .1 * Math.min(e, 1.04), t };
+  }
+  return { dy: 0, alpha: 1, sc: 1, t: 1 };
+}
+
+function drawBoardFrame(now){
+  const w = viewW, h = viewH;
+  if(w < 10 || h < 10) return;
+  ensureBackground(w, h);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.drawImage(bgLayer, 0, 0);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+
+  const board = G.board, S = cam.s * cam.vz;
+  const ox = w / 2 + cam.vpx - cam.cx * S, oy = h / 2 + cam.vpy - cam.cy * S;
+  const sq = quantScale(S), r = S / sq;
+
+  ctx.save();
+  rr(ctx, RAIL, RAIL, w - RAIL * 2, h - RAIL * 2, 10); ctx.clip();
+
+  if(!board.length && !ghostList.length){
+    ctx.fillStyle = 'rgba(255,255,255,.34)'; ctx.font = '700 17px Cairo, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('ضع حجر البداية على الطاولة لبدء الجولة 🁓', w / 2, h / 2);
+  }
+
+  const vis = (sx, sy, hw, hh) => sx + hw > 0 && sx - hw < w && sy + hh > 0 && sy - hh < h;
+
+  // 1) الظلال أولاً (عشان ظل حجر ما يوسخش حجر جنبه)
+  for(let i = 0; i < board.length; i++){
+    const b = board[i], a = placeAnim(i, now);
+    if(a.alpha <= 0) continue;
+    const sx = ox + b.px * S, sy = oy + b.py * S + a.dy * S;
+    const sp = getShadowSprite(b.pw, b.ph, sq), dw = sp.cw * r * a.sc, dh = sp.ch * r * a.sc;
+    if(!vis(sx, sy, dw / 2, dh / 2)) continue;
+    ctx.globalAlpha = a.alpha * (.55 + .45 * a.t);
+    ctx.drawImage(sp.c, sx - dw / 2, sy - dh / 2, dw, dh);
+  }
+  // 2) الأحجار
+  for(let i = 0; i < board.length; i++){
+    const b = board[i], a = placeAnim(i, now);
+    if(a.alpha <= 0) continue;
+    const sx = ox + b.px * S, sy = oy + b.py * S + a.dy * S;
+    const sp = getBodySprite(b.pips[0], b.pips[1], b.pw, b.ph, sq, !!b.isSpinner), dw = sp.cw * r * a.sc, dh = sp.ch * r * a.sc;
+    if(!vis(sx, sy, dw / 2, dh / 2)) continue;
+    ctx.globalAlpha = a.alpha;
+    ctx.drawImage(sp.c, sx - dw / 2, sy - dh / 2, dw, dh);
+  }
+  ctx.globalAlpha = 1;
+
+  // وميض خفيف عند نزول الحجر
+  if(lastPlacedAnim){
+    const b = board[lastPlacedAnim.tileIndex];
+    const t = clamp((now - lastPlacedAnim.startTime) / lastPlacedAnim.duration, 0, 1);
+    if(b && t < 1){
+      const sx = ox + b.px * S, sy = oy + b.py * S, rad = Math.max(b.pw, b.ph) * S * (.6 + .5 * t);
+      const gr = ctx.createRadialGradient(sx, sy, 0, sx, sy, rad);
+      gr.addColorStop(0, `rgba(255,236,160,${.35 * (1 - t)})`); gr.addColorStop(1, 'rgba(255,236,160,0)');
+      ctx.fillStyle = gr; ctx.fillRect(sx - rad, sy - rad, rad * 2, rad * 2);
+    }
+  }
+
+  // 3) معاينة أماكن اللعب للحجر المختار
+  if(ghostList.length){
+    const pulse = .5 + .5 * Math.sin(now / 230);
+    const seen = new Set();
+    for(const gh of ghostList){
+      if(gh.end && !seen.has(gh.end.endTile)){                    // تظليل الحجر اللي هتلعب عليه
+        seen.add(gh.end.endTile);
+        const it = board.find(b => b.tile === gh.end.endTile);
+        if(it){
+          const sx = ox + it.px * S, sy = oy + it.py * S;
+          ctx.lineWidth = 2.6; ctx.strokeStyle = `rgba(255,214,90,${.55 + .4 * pulse})`;
+          rr(ctx, sx - it.pw * S / 2 - 2, sy - it.ph * S / 2 - 2, it.pw * S + 4, it.ph * S + 4, 6); ctx.stroke();
+        }
+      }
+    }
+    for(const gh of ghostList){
+      const sx = ox + gh.px * S, sy = oy + gh.py * S;
+      const sp = getBodySprite(gh.pips[0], gh.pips[1], gh.pw, gh.ph, sq, false), dw = sp.cw * r, dh = sp.ch * r;
+      ctx.globalAlpha = .4 + .3 * pulse;
+      ctx.drawImage(sp.c, sx - dw / 2, sy - dh / 2, dw, dh);
+      ctx.globalAlpha = 1;
+      const gw = gh.pw * S, ghh = gh.ph * S;
+      ctx.setLineDash([7, 5]); ctx.lineWidth = 2.6; ctx.strokeStyle = `rgba(120,255,170,${.7 + .3 * pulse})`;
+      rr(ctx, sx - gw / 2 - 3, sy - ghh / 2 - 3, gw + 6, ghh + 6, 7); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    if(!board.length){
+      ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.font = '700 15px Cairo, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('اضغط على الطاولة لوضع الحجر 👆', w / 2, h / 2 + 62);
+    }
+  }
+  ctx.restore();
+}
+
+/* ---------------- الحلقة الرئيسية (60fps، ترسم بس لما يكون فيه تغيير) ---------------- */
+function renderBoard(){ dirty = true; }
+function frameLoop(now){
+  requestAnimationFrame(frameLoop);
+  if(!G) return;
+  const dt = Math.min(.05, (now - lastFrameT) / 1000 || .016); lastFrameT = now;
+  let animating = stepCamera(dt, viewW, viewH);
+  if(lastPlacedAnim){
+    if(now - lastPlacedAnim.startTime < lastPlacedAnim.duration + 40) animating = true;
+    else { lastPlacedAnim = null; dirty = true; }
+  }
+  if(ghostList.length) animating = true;
+  if(dirty || animating){ dirty = false; drawBoardFrame(now); }
+}
+requestAnimationFrame(frameLoop);
+
+function applyLayout(){
+  if(!G || NET.mode === 'client' || viewW < 50 || viewH < 50) return;
+  // حدود الطاولة (اللي الأحجار بتلف عندها) بتتحسب من مقاس الشاشة عشان الرقعة كلها تفضل مقروءة
+  // بدون ما الكاميرا تصغّر الأحجار: التقريب المستهدف ≈ MIN_READABLE
+  const k = 1 / .58;
+  const maxX = clamp(((viewW - 28) * k) / 2 - 64 - 16, 130, 380);
+  const maxY = clamp(((viewH - 28) * k) / 2 - 64 - 16, 150, 280);
+  G.layout = { maxX, maxY };
+}
+function resizeCanvas(){
+  const mid = $('mid');
+  DPR = Math.min(window.devicePixelRatio || 1, 2.5);
+  const w = mid.clientWidth, h = mid.clientHeight;
+  if(w < 2 || h < 2) return;
+  if(w === viewW && h === viewH && canvas.width === Math.round(w * DPR)) return;
+  viewW = w; viewH = h;
+  canvas.width = Math.round(w * DPR); canvas.height = Math.round(h * DPR);
+  bgKey = ''; spriteCache.clear(); dirty = true;
+  applyLayout();
+}
+if(window.ResizeObserver){
+  new ResizeObserver(() => { resizeCanvas(); updateHandScrollbar(); }).observe($('mid'));
+} else {
+  window.addEventListener('resize', () => { resizeCanvas(); updateHandScrollbar(); });
+}
+
+/* ---------------- أزرار الكاميرا + اللمس والتحريك ---------------- */
+$('cam-reset').onclick = () => { panX = 0; panY = 0; userZoom = 1; fitAll = false; $('cam-fit').classList.remove('on'); dirty = true; };
+$('cam-fit').onclick = () => { fitAll = !fitAll; panX = 0; panY = 0; userZoom = 1; $('cam-fit').classList.toggle('on', fitAll); dirty = true; };
+$('cam-zoom-in').onclick = () => { userZoom = clamp(userZoom * 1.18, .45, 2.5); dirty = true; };
+$('cam-zoom-out').onclick = () => { userZoom = clamp(userZoom / 1.18, .45, 2.5); dirty = true; };
+
+const ptrs = new Map();
+let tapInfo = null, panBase = null, pinch = null;
+canvas.addEventListener('pointerdown', e => {
+  try{ canvas.setPointerCapture(e.pointerId); }catch(_){}
+  ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  viewTouching = true;
+  if(ptrs.size === 1){
+    tapInfo = { x: e.clientX, y: e.clientY, t: performance.now(), moved: false };
+    panBase = { x: e.clientX - panX, y: e.clientY - panY };
+  } else if(ptrs.size === 2){
+    tapInfo = null; panBase = null;
+    const [a, b] = [...ptrs.values()];
+    pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, z: userZoom };
+  }
+});
+canvas.addEventListener('pointermove', e => {
+  if(!ptrs.has(e.pointerId)) return;
+  ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if(ptrs.size >= 2 && pinch){
+    const [a, b] = [...ptrs.values()];
+    userZoom = clamp(pinch.z * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d, .45, 2.5); dirty = true;
+  } else if(ptrs.size === 1 && panBase){
+    if(tapInfo && !tapInfo.moved && Math.hypot(e.clientX - tapInfo.x, e.clientY - tapInfo.y) > 9) tapInfo.moved = true;
+    if(!tapInfo || tapInfo.moved){ panX = e.clientX - panBase.x; panY = e.clientY - panBase.y; dirty = true; }
+  }
+});
+function endPtr(e, cancelled){
+  if(!ptrs.has(e.pointerId)) return;
+  ptrs.delete(e.pointerId);
+  if(ptrs.size < 2) pinch = null;
+  if(ptrs.size === 0){
+    viewTouching = false;
+    const ti = tapInfo; tapInfo = null; panBase = null;
+    if(!cancelled && ti && !ti.moved && performance.now() - ti.t < 600) onBoardTap(e.clientX, e.clientY);
+  } else if(ptrs.size === 1){
+    const [p] = [...ptrs.values()]; panBase = { x: p.x - panX, y: p.y - panY }; tapInfo = null;
+  }
+}
+canvas.addEventListener('pointerup', e => endPtr(e, false));
+canvas.addEventListener('pointercancel', e => endPtr(e, true));
+canvas.addEventListener('wheel', e => {
+  e.preventDefault();
+  userZoom = clamp(userZoom * (e.deltaY < 0 ? 1.1 : .9), .45, 2.5); dirty = true;
+}, { passive: false });
+
+/* الضغط على الطاولة: لو فيه حجر مختار والضغطة على مكان اللعب => يتلعب */
+function onBoardTap(cx, cy){
+  if(!myTurnNow() || !selectedId) return;
+  const rc = canvas.getBoundingClientRect();
+  const gh = pickGhost(cx - rc.left, cy - rc.top, 18, 0);
+  if(gh) playSelected(gh.move); else clearSelection();
+}
+
+
+/* =====================================================================
+   قائمة الإعدادات الشاملة وتخصيص الطاولة (Rules & Table Customizer)
+   ===================================================================== */
+$('mn').onclick = () => {
+  const ov = $('ov');
+  const theme = getCurrentTheme();
+
+  const themesHtml = Object.keys(TABLE_THEMES).map(k => {
+    const t = TABLE_THEMES[k];
+    const isCur = (currentTableThemeKey === k);
+    return `<div class="theme-card ${isCur?'on':''}" data-theme="${k}">
+      <div class="theme-swatch" style="background:${t.feltCenter};border-color:${t.woodRail}"></div>
+      <div class="theme-name">${t.name}</div>
+    </div>`;
+  }).join('');
+
+  ov.innerHTML = `<div class="card">
+    <h2>إعدادات وقواعد الدومينو 🁓</h2>
+
+    <label>🎨 مظهر وخامة طاولة اللعب</label>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0">
+      ${themesHtml}
+    </div>
+
+    <label>اختيار لون مخصص للطاولة (Custom Color)</label>
+    <div style="display:flex;align-items:center;gap:10px;margin:6px 0;background:rgba(0,0,0,0.3);padding:8px 12px;border-radius:12px;border:1px solid rgba(255,255,255,0.15)">
+      <input type="color" id="custom-table-picker" value="${customTableColorHex}" style="width:44px;height:36px;border:0;border-radius:8px;cursor:pointer;background:none">
+      <div id="custom-preview-box" style="flex:1;height:34px;border-radius:8px;background:${customTableColorHex};display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12.5px;color:#fff;text-shadow:0 1px 2px #000;border:1px solid rgba(255,255,255,0.3)">معاينة حية</div>
+      <button id="apply-custom-btn" class="pk-btn on" style="white-space:nowrap;padding:6px 12px">تطبيق وحفظ</button>
+      <button id="reset-default-btn" class="pk-btn" style="white-space:nowrap;padding:6px 10px" title="استعادة اللون الكلاسيكي">الافتراضي</button>
+    </div>
+
+    <hr style="border:0;border-top:1px solid rgba(255,255,255,0.12);margin:14px 0">
+
+    <label>نظام الرقعة والاتجاهات (Mode)</label>
+    <div class="row">
+      <button class="pk-btn ${CFG.modeVariant==='classic'?'on':''}" data-cfg="modeVariant" data-val="classic">كلاسيكي (طرفان فقط)</button>
+      <button class="pk-btn ${CFG.modeVariant==='american'?'on':''}" data-cfg="modeVariant" data-val="american">أمريكي (4 اتجاهات متقاطعة)</button>
+    </div>
+
+    <label>قاعدة بداية الجولة (Opening Rule)</label>
+    <div class="row">
+      <button class="pk-btn ${CFG.openRule==='draw_double'?'on':''}" data-cfg="openRule" data-val="draw_double">بداية بدبل (سحب حتى استخراجه)</button>
+      <button class="pk-btn ${CFG.openRule==='highest_dealt_double'?'on':''}" data-cfg="openRule" data-val="highest_dealt_double">أعلى دبل موجود</button>
+      <button class="pk-btn ${CFG.openRule==='any'?'on':''}" data-cfg="openRule" data-val="any">أي حجر متاح</button>
+    </div>
+
+    <label>عدد اللاعبين والفرق</label>
+    <div class="row">
+      <button class="pk-btn ${CFG.playerCount==='2p'?'on':''}" data-cfg="playerCount" data-val="2p">لاعبان (14 بالمخزون)</button>
+      <button class="pk-btn ${CFG.playerCount==='4p_solo'?'on':''}" data-cfg="playerCount" data-val="4p_solo">4 لاعبين (فردي)</button>
+      <button class="pk-btn ${CFG.playerCount==='4p_team'?'on':''}" data-cfg="playerCount" data-val="4p_team">4 لاعبين (فريقان 2x2)</button>
+    </div>
+
+    <label>نظام احتساب النقاط</label>
+    <div class="row">
+      <button class="pk-btn ${CFG.scoringVariant==='fives'?'on':''}" data-cfg="scoringVariant" data-val="fives">مضاعفات 5 (خمسات أثناء اللعب)</button>
+      <button class="pk-btn ${CFG.scoringVariant==='standard_pips'?'on':''}" data-cfg="scoringVariant" data-val="standard_pips">نقاط عادية (نهاية الجولة فقط)</button>
+    </div>
+
+    <label>الهدف والتصعيد التلقائي</label>
+    <div class="row">
+      ${CFG.scoringVariant === 'fives' ? `
+      <button class="pk-btn ${CFG.targetScore===51?'on':''}" data-cfg="targetScore" data-val="51">الهدف 51 (تصعيد 71-91)</button>
+      <button class="pk-btn ${CFG.targetScore===71?'on':''}" data-cfg="targetScore" data-val="71">الهدف 71</button>
+      <button class="pk-btn ${CFG.targetScore===91?'on':''}" data-cfg="targetScore" data-val="91">الهدف 91</button>` : `
+      <button class="pk-btn ${CFG.targetScore===101?'on':''}" data-cfg="targetScore" data-val="101">الهدف 101 (تصعيد 151-201...)</button>
+      <button class="pk-btn ${CFG.targetScore===151?'on':''}" data-cfg="targetScore" data-val="151">الهدف 151</button>
+      <button class="pk-btn ${CFG.targetScore===201?'on':''}" data-cfg="targetScore" data-val="201">الهدف 201</button>`}
+    </div>
+
+    <label>مستوى ذكاء الكمبيوتر</label>
+    <div class="row">
+      <button class="pk-btn ${CFG.aiDiff==='easy'?'on':''}" data-cfg="aiDiff" data-val="easy">سهل 🟢</button>
+      <button class="pk-btn ${CFG.aiDiff==='normal'?'on':''}" data-cfg="aiDiff" data-val="normal">عادي 🟡</button>
+      <button class="pk-btn ${CFG.aiDiff==='hard'?'on':''}" data-cfg="aiDiff" data-val="hard">صعب 🟠</button>
+      <button class="pk-btn ${CFG.aiDiff==='expert'?'on':''}" data-cfg="aiDiff" data-val="expert">خبير 🔴</button>
+    </div>
+
+    <label>نظام النقاط السالبة والمؤثرات</label>
+    <div class="row">
+      <button class="pk-btn ${CFG.useNegative?'on':''}" data-cfg="useNegative" data-val="true">خصم السالب مفعل (-5)</button>
+      <button class="pk-btn ${!CFG.useNegative?'on':''}" data-cfg="useNegative" data-val="false">معطل</button>
+      <button class="pk-btn ${CFG.sound?'on':''}" data-cfg="sound" data-val="true">صوت 🔊</button>
+    </div>
+
+    <div class="row" style="margin-top:14px">
+      <button id="apply-cfg" class="full">تطبيق وبدء مباراة جديدة 🚀</button>
+    </div>
+    <button id="close-menu" class="s" style="width:100%;margin-top:6px">إغلاق</button>
+  </div>`;
+  ov.classList.add('on');
+
+  // اختيار خامة الطاولة من القوالب
+  ov.querySelectorAll('.theme-card[data-theme]').forEach(card => {
+    card.onclick = () => {
+      const k = card.dataset.theme;
+      setTableTheme(k);
+      ov.querySelectorAll('.theme-card').forEach(c => c.classList.toggle('on', c === card));
+      $('custom-preview-box').style.background = getCurrentTheme().feltCenter;
+    };
+  });
+
+  // معالجة اختيار اللون المخصص
+  const picker = $('custom-table-picker');
+  const previewBox = $('custom-preview-box');
+  picker.oninput = () => {
+    previewBox.style.background = picker.value;
+  };
+
+  $('apply-custom-btn').onclick = () => {
+    const val = picker.value;
+    setTableTheme('custom', val);
+    ov.querySelectorAll('.theme-card').forEach(c => c.classList.remove('on'));
+    toast('تم تطبيق لون الطاولة المخصص بنجاح 🎨', 1600);
+  };
+
+  $('reset-default-btn').onclick = () => {
+    setTableTheme('casino_green');
+    picker.value = '#0e4728';
+    previewBox.style.background = '#0e4728';
+    ov.querySelectorAll('.theme-card').forEach(c => c.classList.toggle('on', c.dataset.theme === 'casino_green'));
+    toast('تمت استعادة مظهر الطاولة الافتراضي 🌟', 1600);
+  };
+
+  ov.querySelectorAll('.pk-btn[data-cfg]').forEach(btn => {
+    btn.onclick = () => {
+      const field = btn.dataset.cfg;
+      let val = btn.dataset.val;
+      if(val === 'true') val = true;
+      if(val === 'false') val = false;
+      if(!isNaN(val) && field === 'targetScore') val = +val;
+      CFG[field] = val;
+      if(field === 'scoringVariant'){      // الهدف الافتراضي بيتغير مع نظام النقاط (51 للخمسات / 101 للعادي)
+        CFG.targetScore = (val === 'fives') ? 51 : 101;
+        saveCfg();
+        toast('هيتطبق في المباراة الجديدة (اضغط تطبيق)', 1600);
+        $('mn').onclick();
+        return;
+      }
+      saveCfg();
+      if(field === 'aiDiff' && G) G.cfg.aiDiff = val;   // مستوى الكمبيوتر ينفع يتغير فوراً
+      else if(field !== 'sound') toast('هيتطبق في المباراة الجديدة (اضغط تطبيق)', 1600);
+      btn.parentElement.querySelectorAll('.pk-btn').forEach(b => b.classList.toggle('on', b === btn));
+    };
+  });
+
+  $('apply-cfg').onclick = () => {
+    ov.classList.remove('on');
+    initMatch();
+  };
+  $('close-menu').onclick = () => ov.classList.remove('on');
+};
+
+$('embtn').onclick = () => {
+  const ov = $('ov');
+  ov.innerHTML = `<div class="card">
+    <h2>💬 عبارات تفاعلية</h2>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0;max-height:55vh;overflow:auto">
+      ${EMOTES.map(e => `<button class="pk-btn on" data-em="${e}">${e}</button>`).join('')}
+    </div>
+    <button class="s" id="close-em" style="width:100%">إغلاق</button>
+  </div>`;
+  ov.classList.add('on');
+
+  ov.querySelectorAll('[data-em]').forEach(b => {
+    b.onclick = () => {
+      sendEmote(b.dataset.em);
+      ov.classList.remove('on');
+    };
+  });
+  $('close-em').onclick = () => ov.classList.remove('on');
+};
+
+/* =====================================================================
+   لمس الأحجار: ضغطة = اختيار، ضغطتين = لعب سريع، سحب لفوق = سحب وإفلات (اختياري)
+   ===================================================================== */
+let gest = null, dragState = null, dragOv = null;
+
+function bindTile(el, info){
+  el.addEventListener('pointerdown', e => {
+    if(e.pointerType === 'mouse' && e.button !== 0) return;
+    gest = { ...info, sx: e.clientX, sy: e.clientY, moved: false, ptype: e.pointerType };
+  });
+}
+
+function startDragTile(e){
+  const g = gest;
+  if(!g || !g.moves.length || !myTurnNow() || autoBusy) return;
+  if(!selectTile(g.tile.id)) return;
+  dragState = { id: g.tile.id };
+  const ov = $('drag-tile-overlay');
+  ov.innerHTML = '';
+  const c = makeHandCanvas(Math.max(g.tile.a, g.tile.b), Math.min(g.tile.a, g.tile.b), 96);
+  ov.appendChild(c);
+  dragOv = { w: parseFloat(c.style.width), h: parseFloat(c.style.height) };
+  ov.classList.add('active');
+  const src = document.querySelector(`#hand-container [data-id="${g.tile.id}"]`);
+  if(src) src.classList.add('dragging-src');
+  moveDrag(e);
+}
+function moveDrag(e){
+  if(!dragState || !dragOv) return;
+  $('drag-tile-overlay').style.transform = `translate(${e.clientX - dragOv.w / 2}px, ${e.clientY - dragOv.h - 14}px)`;
+}
+function cleanupDrag(){
+  $('drag-tile-overlay').classList.remove('active');
+  document.querySelectorAll('#hand-container .dragging-src').forEach(el => el.classList.remove('dragging-src'));
+  dragState = null; dragOv = null;
+}
+function endDrag(e){
+  if(!dragState) return;
+  cleanupDrag();
+  if(!myTurnNow()){ clearSelection(); return; }
+  const rc = canvas.getBoundingClientRect();
+  const x = e.clientX - rc.left, y = e.clientY - rc.top;
+  const inside = x >= 0 && y >= 0 && x <= rc.width && y <= rc.height;
+  const gh = inside ? pickGhost(x, y, 44, 120) : null;
+  if(gh) playSelected(gh.move);
+  else { clearSelection(); gmsg('أفلت الحجر على المكان المضيء 🎯', 1100); }
+}
+
+window.addEventListener('pointermove', e => {
+  if(dragState){ moveDrag(e); return; }
+  if(!gest) return;
+  const dx = e.clientX - gest.sx, dy = e.clientY - gest.sy;
+  if(Math.hypot(dx, dy) > 10) gest.moved = true;
+  if(!gest.moves.length) return;
+  if(gest.ptype === 'mouse'){ if(Math.hypot(dx, dy) > 12) startDragTile(e); }
+  else if(-dy > 18 && -dy > Math.abs(dx) * 1.1) startDragTile(e);    // السحب لفوق (الأفقي بيمرّر اليد)
+});
+window.addEventListener('pointerup', e => {
+  if(dragState){ endDrag(e); gest = null; return; }
+  if(gest){ const g = gest; gest = null; if(!g.moved) onTileTap(g); }
+});
+window.addEventListener('pointercancel', () => {
+  if(dragState){ cleanupDrag(); clearSelection(); }
+  gest = null;
+});
+
+/* شريط التمرير تحت الأحجار */
+$('hand-scroll').addEventListener('input', () => {
+  const el = $('hand-container'), max = el.scrollWidth - el.clientWidth;
+  el.scrollLeft = $('hand-scroll').value / 1000 * max;
+});
+$('hand-container').addEventListener('scroll', updateHandScrollbar, { passive: true });
+
+
+/* =====================================================================
+   اللعب الأونلاين: WebRTC عبر PeerJS — المضيف (لاعب 1) هو الحَكَم
+   - المضيف بيشغّل المحرك كله، والباقي بيبعتوله حركاتهم بس
+   - كل لاعب بيستلم "لقطة" من وجهة نظره (حجارة الباقي مخفية)
+   - المقاعد الفاضية بيلعبها الكمبيوتر
+   ===================================================================== */
+const NET = { mode: 'local', peer: null, hostConn: null, conns: {}, seat: 0, n: 2, playerCount: '2p',
+  started: false, ready: false, matchId: 0, cMatch: -1, code: '', drawBusy: {}, humans: new Set([0]),
+  joined: 1, status: '', busyT: null };
+const NET_PREFIX = 'domino-ar-';
+const isRemote = p => NET.mode === 'host' && p !== 0 && NET.humans.has(p);
+const seatNo = v => ((v + (NET.mode === 'client' ? NET.seat : 0)) % (G ? G.numPlayers : 2)) + 1;
+function netSend(m){ try{ if(NET.hostConn && NET.hostConn.open) NET.hostConn.send(m); }catch(e){} }
+function netBusy(){ autoBusy = true; clearTimeout(NET.busyT); NET.busyT = setTimeout(() => { autoBusy = false; }, 4000); }
+function genCode(){ const ch = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let c = ''; for(let i = 0; i < 5; i++) c += ch[Math.floor(Math.random() * ch.length)]; return c; }
+function peerOk(){
+  if(typeof Peer === 'undefined'){ toast('محتاج إنترنت عشان اللعب الأونلاين (تعذر تحميل المكتبة)', 2800); return false; }
+  return true;
+}
+(function(){
+  const st = document.createElement('style');
+  st.textContent = 'input{-webkit-user-select:text;user-select:text;touch-action:manipulation}';
+  document.head.appendChild(st);
+})();
+
+/* ---------- المضيف: لقطة الحالة من وجهة نظر كل مقعد ---------- */
+function viewFor(seat){
+  const E = G, n = E.numPlayers, team = E.cfg.playerCount === '4p_team';
+  const rot = a => Array.from({ length: n }, (_, v) => a[(v + seat) % n]);
+  const pv = p => (p == null || p < 0) ? p : (p - seat + n) % n;
+  const tv = t => (t == null || t < 0) ? t : (t ^ (seat % 2));
+  const hands = rot(E.hands).map((h, v) => v === 0 ? h : h.map((_, i) => ({
+    a: 0, b: (i === 0 && h.some(t => t.a === t.b)) ? 0 : 1, id: 'h' + v + '_' + i })));
+  const rw = (E.endReason === 'blocked' && team) ? tv(E.roundWinner) : pv(E.roundWinner);
+  return {
+    matchId: NET.matchId, cfg: { ...E.cfg }, numPlayers: n,
+    scores: team ? (seat % 2 ? [E.scores[1], E.scores[0]] : [E.scores[0], E.scores[1]]) : rot(E.scores),
+    currentGoal: E.currentGoal, round: E.round, matchOver: E.matchOver,
+    matchWinner: team ? tv(E.matchWinner) : pv(E.matchWinner),
+    hands, boneyard: Array.from({ length: E.boneyard.length }, (_, i) => ({ a: 0, b: 1, id: 'by' + i })),
+    board: E.board, openEnds: E.openEnds, spinnerId: E.spinner ? E.spinner.tile.id : null,
+    fourDirectionsOpened: E.fourDirectionsOpened, openedDirectionsCount: E.openedDirectionsCount,
+    passCount: E.passCount, drawsThisTurn: E.drawsThisTurn, roundOver: E.roundOver,
+    roundWinner: rw, roundBonus: E.roundBonus, roundPenalty: E.roundPenalty,
+    escalated: E.escalated, escalateMsg: E.escalateMsg, endReason: E.endReason,
+    occupied: E.occupied, layout: E.layout, turn: pv(E.turn),
+    initialRequiredDouble: E.initialRequiredDouble
+  };
+}
+function sendState(seat){
+  const c = NET.conns[seat];
+  try{ if(c && c.open) c.send({ t: 'state', s: viewFor(seat) }); }catch(e){}
+}
+function broadcastState(){
+  if(NET.mode !== 'host' || !NET.started || !G) return;
+  Object.keys(NET.conns).forEach(k => sendState(+k));
+}
+function broadcastLobby(){
+  Object.values(NET.conns).forEach(c => { try{ if(c.open) c.send({ t: 'lobby', joined: NET.humans.size, n: NET.n }); }catch(e){} });
+}
+
+/* ---------- المضيف: استقبال حركات اللاعبين ---------- */
+function netErr(seat, msg){ const c = NET.conns[seat]; try{ if(c && c.open) c.send({ t: 'err', msg }); }catch(e){} }
+function onNetMessage(seat, m){
+  if(!m || typeof m !== 'object') return;
+  if(m.t === 'emote'){ const text = String(m.text || '').slice(0, 60); showEmote(seat, text); relayEmote(seat, text); return; }
+  if(NET.mode !== 'host' || !NET.started || !G || G.roundOver || G.matchOver) return;
+  if(G.turn !== seat){ netErr(seat, 'مش دورك دلوقتي ⏳'); sendState(seat); return; }
+  if(m.t === 'move'){
+    const idx = G.hands[seat].findIndex(t => t.id === m.id);
+    const mv = idx < 0 ? null : G.getLegalMoves(seat).find(x => x.tileIdx === idx && x.endId === m.endId);
+    if(!mv){ netErr(seat, 'الحركة دي مش مسموحة'); sendState(seat); return; }
+    clearTimeout(aiTimer);
+    executeMove(seat, mv);
+  } else if(m.t === 'draw'){
+    remoteDraw(seat);
+  } else if(m.t === 'pass'){
+    if(!(G.canPass(seat) && !G.hasLegalMove(seat))){ netErr(seat, 'مينفعش تعمل باص دلوقتي'); sendState(seat); return; }
+    clearTimeout(aiTimer);
+    const r = G.passTurn(seat);
+    renderAll();
+    if(r.roundOver) handleRoundEnd('blocked'); else checkTurnRequirements();
+  }
+}
+async function remoteDraw(seat){
+  if(NET.drawBusy[seat] || !G.canDraw(seat)) return;
+  NET.drawBusy[seat] = true;
+  const g0 = G;
+  try{
+    while(G === g0 && G.turn === seat && !G.roundOver && G.canDraw(seat)){
+      const t = G.drawTile(seat);
+      if(!t) break;
+      AU.play('tap'); renderAll();
+      if(G.board.length === 0){ if(hasDoubleIn(seat)) break; }
+      else if(G.hasLegalMove(seat)) break;
+      await sleep(420);
+    }
+  } finally { NET.drawBusy[seat] = false; }
+  if(G === g0) checkTurnRequirements();
+}
+// دور لاعب أونلاين: المضيف بس بيتولى الباص التلقائي لو مفيش حركة ولا سحب
+function remoteTurnCheck(p){
+  clearTimeout(aiTimer);
+  if(isOpeningDouble() && !hasDoubleIn(p)){
+    if(!G.mustDrawOpeningDouble(p)){
+      aiTimer = setTimeout(() => {
+        if(G.turn !== p || G.roundOver) return;
+        G.passOpening(p); renderAll(); checkTurnRequirements();
+      }, 1500);
+    }
+    return;
+  }
+  if(G.getLegalMoves(p).length === 0 && !G.canDraw(p)){
+    aiTimer = setTimeout(() => {
+      if(G.turn !== p || G.roundOver || !G.canPass(p) || G.hasLegalMove(p)) return;
+      const r = G.passTurn(p);
+      renderAll();
+      if(r.roundOver) handleRoundEnd('blocked'); else checkTurnRequirements();
+    }, 1500);
+  }
+}
+
+/* ---------- العميل: استقبال اللقطة ---------- */
+function applySnapshot(s){
+  const newMatch = NET.cMatch !== s.matchId;
+  if(newMatch){
+    NET.cMatch = s.matchId;
+    clearTimeout(aiTimer);
+    G = new DominoEngine({ ...s.cfg });
+    selectedId = null; selMoves = []; ghostList = []; lastPlacedAnim = null; freshId = null;
+    userZoom = 1; panX = 0; panY = 0; lastTap = { id: null, t: 0 };
+    $('ov').classList.remove('on');
+  }
+  const sum = a => a.reduce((x, y) => x + y, 0);
+  const pr = { ro: G.roundOver, mo: G.matchOver, bl: G.board.length, rd: G.round,
+               hand: new Set(G.hands[0].map(t => t.id)), sc: sum(G.scores) };
+  Object.assign(G, s);
+  G.spinner = s.spinnerId ? (G.board.find(b => b.tile.id === s.spinnerId) || null) : null;
+  for(const e of G.openEnds){
+    if(e.endTile){ const b = G.board.find(x => x.tile.id === e.endTile.id); if(b) e.endTile = b.tile; }
+  }
+  if(!newMatch && G.board.length > pr.bl){
+    AU.play('clack');
+    lastPlacedAnim = { tileIndex: G.board.length - 1, startTime: performance.now(), duration: 340 };
+    userZoom = 1; panX = 0; panY = 0;
+    if(sum(G.scores) > pr.sc) AU.play('score');
+  } else if(!newMatch && !G.roundOver && s.round === pr.rd){
+    const nt = G.hands[0].find(t => !pr.hand.has(t.id));
+    if(nt){ freshId = nt.id; AU.play('tap'); }
+  }
+  autoBusy = false; clearTimeout(NET.busyT);
+  renderAll();
+  if(G.roundOver && !pr.ro) handleRoundEnd(G.endReason || 'domino', true);
+  else if(G.matchOver && !pr.mo && !G.roundOver) toast('🏁 وصلنا لهدف المباراة!', 1800, () => showMatchEndModal());
+}
+function onClientData(m){
+  if(!m || typeof m !== 'object') return;
+  if(m.t === 'welcome'){
+    NET.seat = m.seat; NET.n = m.n; NET.playerCount = m.pc; NET.joined = 1;
+    NET.status = `اتوصلت بالغرفة ✅ — أنت لاعب رقم ${m.seat + 1}. مستنيين المضيف يبدأ المباراة...`;
+    refreshLobby();
+  } else if(m.t === 'lobby'){
+    NET.joined = m.joined; NET.n = m.n; refreshLobby();
+  } else if(m.t === 'full'){
+    netFail('الغرفة ممتلئة أو المباراة بدأت');
+  } else if(m.t === 'state'){
+    applySnapshot(m.s);
+  } else if(m.t === 'err'){
+    autoBusy = false; clearTimeout(NET.busyT); toast(m.msg || 'حصلت مشكلة', 1600);
+  } else if(m.t === 'emote'){
+    showEmote(m.from, String(m.text || '').slice(0, 60));
+  }
+}
+
+/* ---------- إنشاء الغرفة (المضيف) ---------- */
+function createRoom(pc){
+  if(!peerOk()) return;
+  leaveNet(true);
+  NET.mode = 'host'; NET.playerCount = pc; CFG.playerCount = pc; saveCfg();
+  NET.n = pc === '2p' ? 2 : 4; NET.humans = new Set([0]); NET.conns = {}; NET.started = false; NET.ready = false; NET.matchId = 0;
+  showLobby();
+  tryOpenRoom(0);
+}
+function tryOpenRoom(attempt){
+  const code = genCode();
+  const peer = new Peer(NET_PREFIX + code);
+  NET.peer = peer; NET.code = code;
+  peer.on('open', () => { NET.ready = true; showLobby(); });
+  peer.on('connection', c => onHostConn(c));
+  peer.on('disconnected', () => { try{ peer.reconnect(); }catch(e){} });
+  peer.on('error', err => {
+    if(err.type === 'unavailable-id' && attempt < 5){ try{ peer.destroy(); }catch(e){} tryOpenRoom(attempt + 1); }
+    else if(!NET.ready) netFail('تعذر إنشاء الغرفة (' + err.type + ')');
+  });
+}
+function onHostConn(c){
+  c.on('open', () => {
+    if(NET.mode !== 'host' || NET.started || Object.keys(NET.conns).length >= NET.n - 1){
+      try{ c.send({ t: 'full' }); }catch(e){}
+      setTimeout(() => { try{ c.close(); }catch(e){} }, 400);
+      return;
+    }
+    let seat = 1; while(NET.conns[seat]) seat++;
+    c._seat = seat; NET.conns[seat] = c; NET.humans.add(seat);
+    c.send({ t: 'welcome', seat, n: NET.n, pc: NET.playerCount });
+    refreshLobby(); broadcastLobby();
+    if(NET.hubAuto && Object.keys(NET.conns).length >= NET.n - 1) setTimeout(startOnline, 900);
+  });
+  c.on('data', m => { if(c._seat) onNetMessage(c._seat, m); });
+  c.on('close', () => onHostConnClose(c));
+  c.on('error', () => onHostConnClose(c));
+}
+function onHostConnClose(c){
+  const seat = c._seat;
+  if(!seat || NET.conns[seat] !== c) return;
+  delete NET.conns[seat]; NET.humans.delete(seat); NET.drawBusy[seat] = false;
+  if(NET.started){
+    toast(`لاعب ${seat + 1} خرج — الكمبيوتر كمّل مكانه 🤖`, 2400);
+    if(G && !G.roundOver && !G.matchOver && G.turn === seat) checkTurnRequirements();
+  }
+  refreshLobby(); broadcastLobby();
+}
+function startOnline(){
+  if(NET.mode !== 'host' || !NET.ready) return;
+  NET.started = true;
+  $('ov').classList.remove('on');
+  initMatch();
+}
+
+/* ---------- الدخول لغرفة (العميل) ---------- */
+function joinRoom(code, hub){
+  code = String(code || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if(code.length < (hub ? 1 : 4)){ lbMsg('اكتب كود الغرفة الأول'); return; }
+  const PID = NET_PREFIX + (hub ? 'hub-' : '') + code;
+  let tries = 0;
+  if(!peerOk()) return;
+  leaveNet(true);
+  NET.mode = 'client'; NET.code = code; NET.cMatch = -1; NET.status = 'جاري الاتصال بالغرفة...';
+  clearTimeout(aiTimer); autoBusy = false;
+  showLobby();
+  const peer = new Peer();
+  NET.peer = peer;
+  const connectHost = () => {
+    const c = peer.connect(PID, { reliable: true, serialization: 'json' });
+    NET.hostConn = c;
+    const to = setTimeout(() => { if(!c.open && NET.hostConn === c) netFail('الغرفة مش موجودة أو مفيش اتصال'); }, 15000);
+    c.on('open', () => clearTimeout(to));
+    c.on('data', onClientData);
+    c.on('close', () => { clearTimeout(to); if(NET.hostConn === c) netFail('انقطع الاتصال بالمضيف'); });
+    c.on('error', () => { clearTimeout(to); netFail('حصلت مشكلة في الاتصال'); });
+  };
+  peer.on('open', connectHost);
+  peer.on('error', err => {
+    if(hub && err.type === 'peer-unavailable' && NET.mode === 'client' && NET.peer === peer && ++tries < 45){ NET.status = 'مستنيين صاحب الغرفة يفتح الدومينو... (لازم يدوس "افتح اللعبة" عنده)'; refreshLobby(); setTimeout(() => { if(NET.peer === peer && peer.open) connectHost(); }, 2000); return; }
+    netFail(err.type === 'peer-unavailable' ? 'الكود غلط أو الغرفة مقفولة' : 'خطأ في الاتصال (' + err.type + ')');
+  });
+}
+/* ---------- تشغيل من غرفة المنصة ---------- */
+function hubHost(code, n, team){
+  if(!peerOk()) return;
+  leaveNet(true);
+  const pc = n === 2 ? '2p' : (team ? '4p_team' : '4p_solo');
+  NET.mode = 'host'; NET.playerCount = pc; CFG.playerCount = pc; saveCfg();
+  NET.n = n; NET.humans = new Set([0]); NET.conns = {}; NET.started = false; NET.ready = false; NET.matchId = 0; NET.hubAuto = true; NET.code = code;
+  showLobby();
+  const open = att => {
+    const peer = new Peer(NET_PREFIX + 'hub-' + code);
+    NET.peer = peer;
+    peer.on('open', () => { NET.ready = true; showLobby(); });
+    peer.on('connection', c => onHostConn(c));
+    peer.on('disconnected', () => { try{ peer.reconnect(); }catch(e){} });
+    peer.on('error', err => {
+      if(err.type === 'unavailable-id' && att < 8){ try{ peer.destroy(); }catch(e){} setTimeout(() => { if(NET.mode === 'host' && !NET.ready) open(att + 1); }, 2000); }
+      else if(!NET.ready) netFail('تعذر إنشاء الغرفة (' + err.type + ')');
+    });
+  };
+  open(0);
+}
+function netFail(msg){
+  if(NET.mode === 'local'){ toast(msg, 3000); return; }
+  leaveNet();
+  toast(msg, 3200);
+}
+function leaveNet(silent){
+  const was = NET.mode;
+  try{ Object.values(NET.conns).forEach(c => c.close()); }catch(e){}
+  try{ if(NET.hostConn) NET.hostConn.close(); }catch(e){}
+  try{ if(NET.peer) NET.peer.destroy(); }catch(e){}
+  clearTimeout(NET.busyT);
+  Object.assign(NET, { mode: 'local', peer: null, hostConn: null, conns: {}, seat: 0, started: false, ready: false,
+    humans: new Set([0]), drawBusy: {}, code: '', status: '', cMatch: -1, hubAuto: false });
+  autoBusy = false;
+  if(!silent && was !== 'local'){ $('ov').classList.remove('on'); initMatch(); }
+}
+function netAutoJoin(){
+  try{
+    const sp = new URLSearchParams(location.search), h = sp.get('hub');
+    if(h){
+      const code = h.toUpperCase().replace(/[^A-Z0-9]/g, ''), n = +sp.get('n') === 4 ? 4 : 2;
+      if(+sp.get('seat') === 0) hubHost(code, n, sp.get('t') === '1'); else joinRoom(code, true);
+      return;
+    }
+    const r = sp.get('room'); if(r) joinRoom(r);
+  }catch(e){}
+}
+
+/* ---------- العبارات التفاعلية ---------- */
+function showEmote(from, text){
+  const who = (from === NET.seat) ? 'أنا' : 'لاعب ' + (from + 1);
+  toast(`${who}: ${text}`, 2500);
+}
+function relayEmote(from, text){
+  Object.values(NET.conns).forEach(c => { try{ if(c.open) c.send({ t: 'emote', from, text }); }catch(e){} });
+}
+function sendEmote(text){
+  if(NET.mode === 'host'){ showEmote(0, text); relayEmote(0, text); }
+  else if(NET.mode === 'client') netSend({ t: 'emote', text });
+  else toast(`أنا: ${text}`, 2500);
+}
+
+/* ---------- واجهة الغرفة ---------- */
+function roomLink(){ return location.href.split('#')[0].split('?')[0] + '?room=' + NET.code; }
+function lbMsg(t){ const e = $('lb-msg'); if(e) e.textContent = t; }
+async function copyLink(){
+  const l = roomLink();
+  try{ await navigator.clipboard.writeText(l); lbMsg('تم نسخ الرابط ✅'); }
+  catch(e){ window.prompt('انسخ الرابط:', l); }
+}
+function shareLink(){
+  if(navigator.share) navigator.share({ title: 'دومينو', text: 'تعالى نلعب دومينو! كود الغرفة: ' + NET.code, url: roomLink() }).catch(() => {});
+  else copyLink();
+}
+function lobbyHtml(){
+  if(NET.mode === 'host'){
+    const rows = [];
+    for(let s = 0; s < NET.n; s++){
+      const lbl = s === 0 ? 'أنت (المضيف) 👑' : NET.conns[s] ? 'متصل ✅' : (NET.started ? 'كمبيوتر 🤖' : 'فاضي — هيلعبه كمبيوتر 🤖');
+      rows.push(`<div style="display:flex;justify-content:space-between;padding:6px 10px;background:rgba(0,0,0,.3);border-radius:10px;margin:4px 0;font-size:13.5px"><b>لاعب ${s + 1}</b><span>${lbl}</span></div>`);
+    }
+    return `<div class="card" id="lobby-root">
+      <h2>${NET.ready ? 'غرفتك جاهزة 🎉' : 'جاري إنشاء الغرفة...'}</h2>
+      <p>ابعت الكود أو الرابط لصحابك:</p>
+      <div style="font:400 46px Lalezar,Cairo;letter-spacing:8px;color:var(--gold2);direction:ltr">${NET.ready ? esc(NET.code) : '...'}</div>
+      <div class="row"><button class="pk-btn" id="lb-copy">نسخ الرابط 🔗</button><button class="pk-btn" id="lb-share">مشاركة 📤</button></div>
+      <p id="lb-msg" style="min-height:20px"></p>
+      ${rows.join('')}
+      ${NET.playerCount === '4p_team' ? '<p>الفرق: لاعب 1 و 3 ضد لاعب 2 و 4</p>' : ''}
+      <div class="row" style="margin-top:12px"><button id="lb-start" class="full" ${NET.ready ? '' : 'disabled'}>${NET.started ? 'مباراة جديدة 🚀' : 'ابدأ المباراة 🚀'}</button></div>
+      <div class="row"><button class="s" id="lb-hide">إخفاء</button><button class="s" id="lb-leave">إنهاء الغرفة</button></div>
+    </div>`;
+  }
+  if(NET.mode === 'client'){
+    return `<div class="card" id="lobby-root">
+      <h2>غرفة ${esc(NET.code)}</h2>
+      <p>${esc(NET.status)}</p>
+      <p>المتصلين: ${NET.joined} / ${NET.n}</p>
+      <div class="row" style="margin-top:12px"><button class="s" id="lb-hide">إخفاء</button><button class="s" id="lb-leave">خروج من الغرفة</button></div>
+    </div>`;
+  }
+  return `<div class="card" id="lobby-root">
+    <h2>🌐 لعب أونلاين</h2>
+    <p>كل واحد على موبايله. حد بيعمل غرفة وبيبعت الكود لصحابه، والمقاعد الفاضية بيلعبها الكمبيوتر.</p>
+    <label>إنشاء غرفة</label>
+    <div class="row">
+      <button class="pk-btn" id="lb-2p">لاعبين</button>
+      <button class="pk-btn" id="lb-4s">4 فردي</button>
+      <button class="pk-btn" id="lb-4t">4 فريقين</button>
+    </div>
+    <label>دخول غرفة</label>
+    <div class="row">
+      <input id="lb-code" maxlength="8" placeholder="الكود" autocomplete="off" style="flex:2;padding:10px;border-radius:12px;border:2px solid rgba(255,255,255,.2);background:rgba(0,0,0,.35);color:#fff;font:700 20px Cairo,sans-serif;text-align:center;letter-spacing:4px;text-transform:uppercase;direction:ltr">
+      <button class="pk-btn on" id="lb-join">دخول</button>
+    </div>
+    <p id="lb-msg" style="min-height:20px"></p>
+    <button class="s" id="lb-close" style="width:100%">إغلاق</button>
+  </div>`;
+}
+function showLobby(){
+  const ov = $('ov');
+  ov.innerHTML = lobbyHtml();
+  ov.classList.add('on');
+  const on = (id, fn) => { const e = $(id); if(e) e.onclick = fn; };
+  const hide = () => ov.classList.remove('on');
+  on('lb-2p', () => createRoom('2p')); on('lb-4s', () => createRoom('4p_solo')); on('lb-4t', () => createRoom('4p_team'));
+  on('lb-join', () => joinRoom($('lb-code').value));
+  on('lb-close', hide); on('lb-hide', hide);
+  on('lb-leave', () => leaveNet());
+  on('lb-start', startOnline);
+  on('lb-copy', copyLink); on('lb-share', shareLink);
+}
+function refreshLobby(){
+  const ov = $('ov');
+  if(ov.classList.contains('on') && ov.querySelector('#lobby-root')) showLobby();
+}
+$('netbtn').onclick = showLobby;
+
+window.addEventListener('load', () => {
+  const t = getCurrentTheme();
+  applyThemeVariables(t);
+  resizeCanvas();
+  initMatch();
+  netAutoJoin();
+});
+</script>
+</body>
+</html>
