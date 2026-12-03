@@ -570,7 +570,7 @@ const buzz=()=>{try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}};
 const wait=async(g,ms)=>{await sleep(ms);return g===gid};
 
 let curG='';
-const EMO_BY={"feloos":['كل ورقة بتقلبها بتسلّمني الأرض 😂','الحظ مش معاك النهاردة','هاتلي ٦ 😎','الأرض كبرت.. وهتبقى بتاعتي','شكلك هتشتري من عندي قريب','ولد ولا بنت؟ خليك محتاس 🤭','ورقتك الجاية هتجيبلي الأرض','يا عم انت رصيدك بيخلص!','قلّب بسرعة بقى ⏳','الفلوس كلها هتبقى عندي 💰'],"ludo": ["اتحرق الحجر ده يا نوب 😂", "الزهر بتاعك لسه في الإجازة؟", "حجرك هيرجع البيت قريب 🏠", "سيب اللودو لأصحابه 🤭", "قفلتلك الطريق يا باشا", "استنى لما أرجّعك ورا", "لسه محتاج ٦ عشان تطلع؟ 😂", "دا إنت بتلعب لودو ولا بتتفرج؟", "الحجر ده كان آخر أمل ليك", "يا عم الزهر بيكرهك", "خد حجرك وارجع من الأول", "هاكلك الحجر ده دلوقتي 😎", "ده إنت بتمشي زي السلحفاة 🐢", "دور مين ده؟ بقالنا ساعة!", "فين الحظ يا بطل؟", "أكلتلك حجر وماليش ذنب", "هو الزهر بيسمع كلامك؟", "حظك وحش النهاردة يا صاحبي", "مبروك الخسارة مقدماً 😎"], "snk": ["الثعبان ده مستنيك يا حبيبي 🐍", "هتطلع سلم؟ لا هتنزل ثعبان 😂", "الثعبان بيحبك أوي", "نزلتلك من الثعبان مرتين ورا بعض 🤣", "ابعد عن الراس الكبيرة دي", "السلم ده مش بتاعك", "أنا شايف ثعبان في طريقك", "هتفضل في الأول كتير؟", "متفرحش.. لسه الثعابين", "يا عم اتحرك بقى", "الزهر معايا النهاردة 🎲", "وصلت المية وإنت لسه في العشرينات", "إنت بتلعب ولا بتتمشى؟", "ثعبان جديد، مبروك! 🐍", "يلا ارجع من الأول وجدّد", "ده إنت شكلك هتنزل الصفر", "مش هتوصل المية أبداً", "هنخلّص اللعبة قبل ما توصل"], "bas": ["خدت بسرة؟ ماتعملش فيها جامد 😂", "الكوتشينة بتخونك النهاردة", "أنا شايف أوراقك من هنا 🤭", "ورقة غلط يا باشا", "سيب الأوراق لأصحابها", "أخدتلك الأرض كلها!", "بسرة! وإنت لسه بتفكر", "إنت بتلاعب ولا بتوزع؟", "الورق ده كله بتاعي", "ضيعت الدنيا يا نجم", "ماتحاولش، أنا حافظ حركتك", "وريني بقى هتعمل إيه", "ده كان آخر ورقة ليك 😂", "الأرض بتاعتي والورق بتاعي", "يا عم فكّر قبل ما تلعب", "ضربة معلم 😎", "لسه بتشوف الورق؟", "ربنا يعوض عليك"], "bus": ["لسه بتفكّر في الحرف؟ 😂", "أنا خلّصت من بدري", "الإجابة دي غلط يا نجم", "كتبت إيه ده؟", "الحيوان ده مش موجود أصلاً", "ركّز مع الحرف يا باشا", "ثواني وأقول ستوب! ✋", "أنا الأسرع النهاردة", "دي كلمة ولا خريطة؟", "إنت بتخمّن ولا بتكتب؟", "خد وقتك.. عشان هتخسر برضو", "أنا عارف كل الإجابات", "ده إنت لسه في أول خانة!", "كمّل بقى هنتأخر", "بلاد إيه دي يا حبيبي؟", "ستوب! خلصنا ✋", "ورقتي مليانة وورقتك فاضية", "ده إنت محتاج كتاب", "فين الذكاء ده؟"]};
+const EMO_BY={"feloos":['كل ورقة بتقلبها بتسلّمني الأرض 😂','الحظ مش معاك النهاردة','هاتلي ٦ 😎','الأرض كبرت.. وهتبقى بتاعتي','شكلك هتشتري من عندي قريب','ولد ولا بنت؟ خليك محتاس 🤭','ورقتك الجاية هتجيبلي الأرض','يا عم انت رصيدك بيخلص!','قلّب بسرعة بقى ⏳','الفلوس كلها هتبقى عندي 💰'],"ludo": ["كسم الزهر 😂", "هفعصلك كسمه 😎", "افعصلك كسمه دلوقت؟", "تاخده ولا تعيط؟", "هعيط 🥺", "يلا ع البيت 🤷", "أنا في الفورمة النهارده 🔥", "أون فايااااار 🔥", "غيري مني وولعي 😂", "العب يا أبوكديس", "كُدُّس 👀", "استنى بس احنا لسه بنسخن", "بلاش شغل العيال ده 😂", "خد حجرك وروح نام", "إيه يا جدع الحظ ده كله؟", "الحظ حبيبي يا قلبي 😎", "إنت اللي محتاج تتعلم اللعب", "هتفضل مستخبي ورا الزهر؟", "تعالى بس وأنا أوريك 😂", "بيوجع ؟", "حجرك بيترعش ليه؟", "خايف عليك يا حبيبي 🤭", "لم الدور يا نجم", "لم حجرك إنت الأول", "إنت جاي تكسب ولا تتفسح؟", "انا جاي احط عليك 😂", "يا عم ارحم الزهر شوية", "الزهر عارف مين صاحبه 😎", "خلاص كده اتقفشت", "إيه هتعيط؟", "كسم حظك إنت", "طب افعص براحتك يبشا", "ما أنا لو خدته هعيط", "عيط براحتك محدش شايفك", "روح إنت وأنا هكمل لعب", "فورمة إيه يا عم ده إنت واقع", "ولعت خلاص الحقوني 😂", "أبوكديس مين يا حبيبي؟", "أنا اللي كُدُّس!! 👀", "تعالى وريني", "لسه بدري على الكلام ده", "كسم البكاسة", "خليك في حجرك يا عم", "طب وريني آخرك", "يا ساتر", "مش قد اللعب متلعبش", "ده إنت محتاج فورمة من الأول", "يا فرحة أمك بيك 🤣"], "snk": ["الثعبان ده مستنيك يا حبيبي 🐍", "هتطلع سلم؟ لا هتنزل ثعبان 😂", "الثعبان بيحبك أوي", "نزلتلك من الثعبان مرتين ورا بعض 🤣", "ابعد عن الراس الكبيرة دي", "السلم ده مش بتاعك", "أنا شايف ثعبان في طريقك", "هتفضل في الأول كتير؟", "متفرحش.. لسه الثعابين", "يا عم اتحرك بقى", "الزهر معايا النهاردة 🎲", "وصلت المية وإنت لسه في العشرينات", "إنت بتلعب ولا بتتمشى؟", "ثعبان جديد، مبروك! 🐍", "يلا ارجع من الأول وجدّد", "ده إنت شكلك هتنزل الصفر", "مش هتوصل المية أبداً", "هنخلّص اللعبة قبل ما توصل"], "bas": ["خدت بسرة؟ ماتعملش فيها جامد 😂", "الكوتشينة بتخونك النهاردة", "أنا شايف أوراقك من هنا 🤭", "ورقة غلط يا باشا", "سيب الأوراق لأصحابها", "أخدتلك الأرض كلها!", "بسرة! وإنت لسه بتفكر", "إنت بتلاعب ولا بتوزع؟", "الورق ده كله بتاعي", "ضيعت الدنيا يا نجم", "ماتحاولش، أنا حافظ حركتك", "وريني بقى هتعمل إيه", "ده كان آخر ورقة ليك 😂", "الأرض بتاعتي والورق بتاعي", "يا عم فكّر قبل ما تلعب", "ضربة معلم 😎", "لسه بتشوف الورق؟", "ربنا يعوض عليك"], "bus": ["لسه بتفكّر في الحرف؟ 😂", "أنا خلّصت من بدري", "الإجابة دي غلط يا نجم", "كتبت إيه ده؟", "الحيوان ده مش موجود أصلاً", "ركّز مع الحرف يا باشا", "ثواني وأقول ستوب! ✋", "أنا الأسرع النهاردة", "دي كلمة ولا خريطة؟", "إنت بتخمّن ولا بتكتب؟", "خد وقتك.. عشان هتخسر برضو", "أنا عارف كل الإجابات", "ده إنت لسه في أول خانة!", "كمّل بقى هنتأخر", "بلاد إيه دي يا حبيبي؟", "ستوب! خلصنا ✋", "ورقتي مليانة وورقتك فاضية", "ده إنت محتاج كتاب", "فين الذكاء ده؟"]};
 function emFabRemove(){const f=document.getElementById('em-fab');if(f)f.remove()}
 function emFab(){if(document.getElementById('em-fab'))return;const b=document.createElement('button');b.id='em-fab';b.textContent='💬';b.style.cssText='position:fixed;bottom:16px;right:14px;z-index:98;width:52px;height:52px;border-radius:50%;font-size:24px;border:2px solid var(--sun);background:var(--panel);color:#fff;box-shadow:0 4px 14px #0008;padding:0';b.onclick=openEmotePicker;document.body.appendChild(b)}
 function showEmote(msg) {
@@ -584,7 +584,7 @@ function showEmote(msg) {
   el.textContent = msg;
   el.style.display = 'block';
   clearTimeout(showEmote._t);
-  showEmote._t = setTimeout(() => { if (el) el.style.display = 'none'; }, 3000);
+  showEmote._t = setTimeout(() => { if (el) el.style.display = 'none'; }, Math.max(3000, 1500 + String(msg).length * 90));
 }
 
 function openEmotePicker() {
@@ -601,7 +601,7 @@ function openEmotePicker() {
     'مبروك مقدماً 😎',
     'ثواني بفكّر 🤔'
   ].concat(EMO_BY[curG]||[]);
-  p.innerHTML = emotes.map(e => `<button class="pick" style="padding:10px 8px;font-size:15px;margin:0" data-e="${e}">${e}</button>`).join('') +
+  p.innerHTML = `<div style="grid-column:span 2;display:flex;gap:8px;position:sticky;top:0;background:var(--panel);padding-bottom:4px"><input id="em-txt" maxlength="80" autocomplete="off" placeholder="اكتب رسالتك..." style="margin:0;flex:1;min-width:0;padding:10px 12px;font-size:16px"><button id="em-send" style="padding:10px 16px;font-size:16px;flex:none">ابعت</button></div>` + emotes.map(e => `<button class="pick" style="padding:10px 8px;font-size:15px;margin:0" data-e="${e}">${e}</button>`).join('') +
     `<button class="sec full" style="grid-column:span 2;padding:6px;font-size:14px;position:sticky;bottom:0" id="em-close">إغلاق</button>`;
   document.body.appendChild(p);
   p.querySelectorAll('[data-e]').forEach(b => b.onclick = () => {
@@ -611,6 +611,16 @@ function openEmotePicker() {
     if (NET) NET.send({ k: 'emote', from: me || 'لاعب', msg });
     p.remove();
   });
+  const sendCustom = () => {
+    const inp = document.getElementById('em-txt');
+    const msg = (inp.value || '').trim().slice(0, 80);
+    if (!msg) return inp.focus();
+    showEmote((me || 'أنا') + ': ' + msg);
+    if (NET) NET.send({ k: 'emote', from: me || 'لاعب', msg });
+    p.remove();
+  };
+  document.getElementById('em-send').onclick = sendCustom;
+  document.getElementById('em-txt').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); sendCustom(); } };
   document.getElementById('em-close').onclick = () => p.remove();
 }
 
@@ -1578,7 +1588,7 @@ ch.on('presence',{event:'sync'},()=>{NET.players=Object.values(ch.presenceState(
 ch.on('broadcast',{event:'pick'},({payload})=>{NET.game=payload.game;if(payload.seats)NET.seats=payload.seats;if(payload.lv)NET.lv=payload.lv;if('teams' in payload){NET.teams=payload.teams;NET.partner=payload.partner}if('lm' in payload){NET.lm=payload.lm;NET.lc=payload.lc}if(NET.view==='room')roomView()});
 ch.on('broadcast',{event:'start'},({payload})=>startNet(payload));
 ch.on('broadcast',{event:'act'},({payload})=>{
-  if(payload&&payload.k==='emote')showEmote(`${payload.from||'صاحبك'}: ${payload.msg}`);
+  if(payload&&payload.k==='emote')showEmote(`${String(payload.from||'صاحبك').slice(0,20)}: ${String(payload.msg||'').slice(0,120)}`);
   NET.q=NET.q.then(()=>NET.on&&NET.on(payload)).catch(()=>{});
 });
 ch.subscribe(async s=>{if(s==='SUBSCRIBED'){await ch.track({id:USER.id,name:me,ts:NET.ts});roomView();ch.send({type:'broadcast',event:'sreq',payload:{id:USER.id}})}})}
