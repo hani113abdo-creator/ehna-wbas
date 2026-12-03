@@ -1994,18 +1994,20 @@ $.querySelectorAll('[data-mg]').forEach(b=>b.onclick=()=>{FR.mg=b.dataset.mg;fri
 if(q('sg'))q('sg').onclick=sendGroup;
 $.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>sendChallenge(FR.list.find(f=>f.id===b.dataset.f),b.dataset.g))}
 
-/* تحديث تلقائي: أول ما تنزل نسخة جديدة بتتفعّل لوحدها، والصفحة بتتحمّل من جديد وانت في الشاشة الرئيسية (مش في نص لعبة) */
+/* تحديث تلقائي: كل شوية بنسأل السيرفر لو index.html اتغيّر (طلب HEAD خفيف)، ولو اتغيّر الصفحة بتتحمّل من جديد وانت في الشاشة الرئيسية (مش في نص لعبة) */
 if('serviceWorker' in navigator)addEventListener('load',()=>{
-let upd=false,had=!!navigator.serviceWorker.controller;
+let upd=false,had=!!navigator.serviceWorker.controller,base='';
 const idle=()=>!!$.querySelector('.hub,#go'),apply=()=>{if(upd&&idle())location.reload()};
+const ver=async()=>{try{const r=await fetch(location.pathname,{method:'HEAD',cache:'no-store'});return r.ok?(r.headers.get('etag')||r.headers.get('last-modified')||''):''}catch(e){return''}};
+ver().then(v=>{base=v});
 navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had){had=true;return}upd=true;apply()});
 navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
 const act=w=>{if(w&&navigator.serviceWorker.controller)try{w.postMessage({type:'SKIP_WAITING'})}catch(e){}};
 act(reg.waiting);
 reg.addEventListener('updatefound',()=>{const w=reg.installing;if(w)w.addEventListener('statechange',()=>{if(w.state==='installed')act(w)})});
-const chk=()=>{try{reg.update()}catch(e){}};
+const chk=async()=>{try{reg.update()}catch(e){}const v=await ver();if(v&&base&&v!==base)upd=true;apply()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk();else apply()});
-setInterval(()=>{chk();apply()},60000);chk()}).catch(()=>{})});
+setInterval(()=>{if(!document.hidden)chk()},60000)}).catch(()=>{})});
 (async()=>{
 if(!sb){me?hub():login();return}
 const{data}=await sb.auth.getSession();
